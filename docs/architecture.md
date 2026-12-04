@@ -1,0 +1,122 @@
+# Proposed architecture
+
+## Guiding principle
+
+Keep the app as a small client-side state machine with explicit boundaries:
+API transport, domain transformations, persistence, lifecycle refresh, and UI.
+Avoid a global state library, routing, a data-fetching framework, or a backend
+database until a demonstrated requirement needs one.
+
+## Layers
+
+```text
+React UI
+  -> app controller/hook (mode, refresh, visibility, errors)
+  -> domain services (bbox, departure time, sorting, grouping)
+  -> API client (fetch + validation + configured base URL)
+  -> CVAG or separately deployed Worker HTTPS URL
+
+React UI <-> localStorage adapter (favorites and last mode only)
+```
+
+### API client
+
+One typed client owns station search and station departures. It accepts an
+endpoint base URL, uses `fetch`, applies an abort signal, validates the
+response shape, and returns typed data or a typed error. UI components never
+construct CVAG URLs.
+
+### Domain model
+
+Use small types for `Station`, `Departure`, `TransportMode`, `MonitorMode`, and
+refresh state. Keep raw API fields separate from display formatting. A time
+module should:
+
+- calculate the server clock offset from response `now` and receive time;
+- produce remaining minutes from a fixed reference instant;
+- format absolute times using `Europe/Berlin`;
+- identify stale/past records consistently.
+
+### Location and bounding boxes
+
+The location adapter wraps `navigator.geolocation`. A pure bounding-box helper
+converts radius-in-metres to latitude/longitude deltas using the latitude
+dependent longitude scale. Search attempts are `[300, 500, 1000]` metres. The
+UI receives permission denied, unavailable, and timeout as distinct enough
+states to offer a favorites fallback.
+
+### Persistence
+
+A versioned localStorage adapter stores only:
+
+```ts
+{
+  version: 1,
+  mode: 'nearby' | 'favorites',
+  favorites: Array<{
+    id: string,
+    displayName: string
+  }>
+}
+```
+
+Favorite display names are persisted with IDs so favorites remain useful
+offline. Reads must tolerate missing, malformed, or old data and fall back
+safely. Restoring `favorites` mode must not trigger geolocation.
+
+### Refresh controller
+
+The controller owns one in-flight request at a time, a 30-second visible
+interval, a visibility-change listener, manual refresh, and last-successful
+update metadata. In Nearby mode, location is obtained at startup, mode switch,
+visibility return, and manual refresh, but not during each polling interval.
+Countdown rendering uses local state/timers and does not call the API. Hidden
+tabs clear the interval; becoming visible triggers a refresh subject to the
+in-flight guard. Departure requests have a concurrency limit, obsolete
+requests are aborted or ignored, partial failures are retained, and network,
+429, and 5xx errors trigger capped backoff.
+
+## Suggested source structure
+
+```text
+src/
+  api/cvagClient.ts
+  api/cvagSchemas.ts
+  domain/departures.ts
+  domain/geo.ts
+  domain/time.ts
+  persistence/preferences.ts
+  app/useDepartureMonitor.ts
+  components/ModeToggle.tsx
+  components/StationGroup.tsx
+  components/DepartureRow.tsx
+  components/StatusMessage.tsx
+  App.tsx
+```
+
+The exact file split may stay smaller if a module remains easy to test. Do not
+create a folder or abstraction without a consumer.
+
+## Deployment shape
+
+GitHub Actions should lint and build on pull requests and publish the Vite
+build to GitHub Pages on the chosen default branch. Vite's `base` must support
+the repository subpath. PWA assets and the service worker must use the same
+base path. The Worker, if needed, is deployed separately and exposes its own
+HTTPS URL; GitHub Pages does not route requests to it. Set the frontend base
+URL with `VITE_API_BASE_URL` at build time. The Worker allows only the required
+CVAG endpoint families, validates station IDs and bounding-box parameters,
+supports only `GET` and `OPTIONS`, and configures CORS for production and local
+development origins. CORS is not intended to block non-browser clients.
+
+The service worker caches only the application shell and static assets. It
+must not cache live departure or station API responses.
+
+The first implementation should use a minimal, functional, accessible
+interface. Final visual design decisions are intentionally deferred.
+
+## Security and privacy
+
+Use HTTPS in production, do not persist precise location, do not log personal
+location or favorites, restrict the Worker to read-only CVAG paths, and keep
+all external data untrusted and validated.
