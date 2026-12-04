@@ -4,8 +4,13 @@ import {
   createGeolocationAdapter,
   GeolocationAdapterError,
 } from './geolocation/geolocation'
-import type { MonitorMode, Station } from './domain/models'
+import type { MonitorMode, Station, TransportMode } from './domain/models'
 import { createNearbySearchController } from './nearby/search'
+import {
+  createDepartureLoadController,
+  type DepartureStationGroup,
+} from './departures/loader'
+import { formatDepartureTime, formatRemainingTime } from './domain/time'
 import './App.css'
 
 type NearbyViewState =
@@ -17,8 +22,25 @@ type NearbyViewState =
   | 'location-unavailable'
   | 'error'
 
+type DepartureViewState = 'idle' | 'loading' | 'ready'
+
 const cvagClient = createCvagClient()
 const geolocation = createGeolocationAdapter()
+
+function transportModeLabel(mode: TransportMode): string {
+  switch (mode) {
+    case 'bus':
+      return 'Bus'
+    case 'tram':
+      return 'Straßenbahn'
+    case 'train':
+      return 'Zug'
+    case 'ferry':
+      return 'Fähre'
+    default:
+      return 'Verkehrsmittel unbekannt'
+  }
+}
 
 function App() {
   const [mode, setMode] = useState<MonitorMode>('nearby')
@@ -26,18 +48,27 @@ function App() {
     'loading-location',
   )
   const [stations, setStations] = useState<Station[]>([])
+  const [departureGroups, setDepartureGroups] = useState<DepartureStationGroup[]>([])
+  const [departureState, setDepartureState] = useState<DepartureViewState>('idle')
+  const [departureReferenceNowMs, setDepartureReferenceNowMs] = useState(0)
   const requestVersion = useRef(0)
   const searchController = useRef(createNearbySearchController(cvagClient))
+  const departureController = useRef(createDepartureLoadController(cvagClient))
 
-  const cancelNearbySearch = useCallback(() => {
+  const cancelActiveRequests = useCallback(() => {
     requestVersion.current += 1
     searchController.current.cancel()
+    departureController.current.cancel()
   }, [])
 
   const loadNearbyStations = useCallback(async () => {
     const version = ++requestVersion.current
     searchController.current.cancel()
+    departureController.current.cancel()
     setStations([])
+    setDepartureGroups([])
+    setDepartureState('idle')
+    setDepartureReferenceNowMs(0)
     setNearbyState('loading-location')
 
     try {
@@ -56,6 +87,21 @@ function App() {
 
       setStations(result)
       setNearbyState(result.length > 0 ? 'ready' : 'empty')
+
+      if (result.length === 0) {
+        return
+      }
+
+      setDepartureState('loading')
+      const groups = await departureController.current.load(result)
+
+      if (version !== requestVersion.current || groups === null) {
+        return
+      }
+
+      setDepartureGroups(groups)
+      setDepartureReferenceNowMs(Date.now())
+      setDepartureState('ready')
     } catch (error) {
       if (version !== requestVersion.current) {
         return
@@ -72,13 +118,15 @@ function App() {
 
       if (error instanceof CvagApiError || error instanceof Error) {
         setNearbyState('error')
+      } else {
+        setNearbyState('error')
       }
     }
   }, [])
 
   useEffect(() => {
     if (mode !== 'nearby') {
-      cancelNearbySearch()
+      cancelActiveRequests()
       return
     }
 
@@ -90,7 +138,7 @@ function App() {
       if (document.visibilityState === 'visible') {
         void loadNearbyStations()
       } else {
-        cancelNearbySearch()
+        cancelActiveRequests()
       }
     }
 
@@ -99,9 +147,86 @@ function App() {
     return () => {
       window.clearTimeout(startupTimer)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
-      cancelNearbySearch()
+      cancelActiveRequests()
     }
-  }, [cancelNearbySearch, loadNearbyStations, mode])
+  }, [cancelActiveRequests, loadNearbyStations, mode])
+
+  const renderDeparture = (
+    departure: DepartureStationGroup['departures'][number],
+    clockOffsetMs: number,
+  ) => {
+    const departureAt = departure.timing.departureAt
+    const remaining = formatRemainingTime(
+      departureAt,
+      departureReferenceNowMs + clockOffsetMs,
+    )
+    const absoluteTime = formatDepartureTime(departureAt)
+
+    if (remaining === null || absoluteTime === null) {
+      return null
+    }
+
+    const timingLabel =
+      departure.timing.kind === 'realtime'
+        ? 'Echtzeit'
+        : 'Planzeit – nicht bestätigt'
+
+    return (
+      <li className="departure-row" key={departure.id}>
+        <div className="departure-primary">
+          <strong>{remaining}</strong>
+          <span>{departure.line}</span>
+        </div>
+        <div className="departure-details">
+          <span>{departure.destination}</span>
+          <span>{transportModeLabel(departure.transportMode)}</span>
+          <span>{absoluteTime} Uhr</span>
+          <span>{timingLabel}</span>
+          {departure.platform !== null && <span>Bahnsteig {departure.platform}</span>}
+        </div>
+      </li>
+    )
+  }
+
+  const renderDepartureGroups = () => {
+    if (departureState === 'loading') {
+      return <p role="status">Abfahrten werden geladen …</p>
+    }
+
+    if (departureState !== 'ready') {
+      return null
+    }
+
+    return (
+      <div className="departure-groups">
+        {departureGroups.map((group) => {
+          if (group.status === 'error') {
+            return (
+              <section className="station-group" key={group.station.id}>
+                <h3>{group.station.displayName}</h3>
+                <p role="alert">Abfahrten konnten nicht geladen werden</p>
+              </section>
+            )
+          }
+
+          return (
+            <section className="station-group" key={group.station.id}>
+              <h3>{group.station.displayName}</h3>
+              {group.departures.length === 0 ? (
+                <p>Keine Abfahrten in den nächsten 30 Minuten</p>
+              ) : (
+                <ul className="departure-list">
+                  {group.departures.map((departure) =>
+                    renderDeparture(departure, group.clockOffsetMs ?? 0),
+                  )}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+      </div>
+    )
+  }
 
   const renderNearbyContent = () => {
     switch (nearbyState) {
@@ -198,6 +323,16 @@ function App() {
             <h2 id="nearby-heading">In meiner Nähe</h2>
           </div>
             <div className="nearby-content">{renderNearbyContent()}</div>
+            {nearbyState === 'ready' && stations.length > 0 && (
+              <>
+                <div className="departure-actions">
+                  <button type="button" onClick={() => void loadNearbyStations()}>
+                    Aktualisieren
+                  </button>
+                </div>
+                {renderDepartureGroups()}
+              </>
+            )}
           </section>
         ) : (
           <section className="mode-panel" aria-labelledby="favorites-heading">
