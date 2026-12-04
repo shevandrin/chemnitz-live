@@ -59,6 +59,33 @@ The initial parser should tolerate nullable `platform` and preserve unknown
 service types as displayable values. Invalid or incomplete records should be
 rejected with a useful diagnostic rather than crashing the UI.
 
+## Investigation results (2026-12-04)
+
+The endpoints were queried directly over HTTPS from the development
+environment:
+
+- Station search returned `HTTP 200`, `content-type: application/json;charset=UTF-8`,
+  `cache-control: no-store`, and a large station array for the configured
+  Chemnitz-area bounding box. The records matched the documented
+  `mandator`, numeric `number`, and `displayName` shape.
+- Station departures for `CAG-18` returned `HTTP 200` with `stops` and numeric
+  `now`. The response included nullable `platform` values and both `TRAM` and
+  `hasActualDeparture` values.
+- The live departure response included a record with
+  `hasActualDeparture: false` and a numeric `actualDeparture`, but no separate
+  `scheduledDeparture` field. The client therefore maps a supplied numeric
+  timestamp with the flag set to false to a `scheduled` timing candidate. This
+  is an explicit, reversible implementation decision; CVAG has not documented
+  that field's semantics. If the timestamp is absent or null, the client uses
+  `unknown` timing and does not invent one.
+- The observed `now` and `actualDeparture` values are Unix milliseconds. The
+  observed `now` agreed with the HTTP `Date` header within the request timing,
+  and formatting the departure in `Europe/Berlin` produced the expected local
+  CET time. More samples across daylight-saving transitions are still needed.
+
+The raw observations were made on 2026-12-04 and are not a guarantee of future
+response stability.
+
 ## Client access and proxy
 
 The tested CVAG response did not include `Access-Control-Allow-Origin`, so
@@ -87,6 +114,18 @@ The Worker must:
 CORS protects browser callers from unauthorized origins; it does not prevent
 non-browser clients from calling the Worker URL directly.
 
+## CORS and deployment decision
+
+Both endpoint responses returned no `Access-Control-Allow-Origin` header when
+queried with an `Origin` request header. This is strong evidence that direct
+browser fetches from GitHub Pages will fail CORS, but a terminal request does
+not reproduce browser enforcement. A browser-origin test from the actual local
+and production origins remains required.
+
+The API client therefore supports a configurable `VITE_API_BASE_URL`. The
+Cloudflare Worker is likely required for production, but it is intentionally
+not implemented in this step. GitHub Pages cannot route API requests to it.
+
 ## Risks and open questions
 
 - CVAG has not published an official contract, usage terms, rate limits, or
@@ -94,13 +133,15 @@ non-browser clients from calling the Worker URL directly.
 - Response fields and timestamp semantics may change without notice.
 - It is not yet known whether `now` and `actualDeparture` use the same clock
   basis in all situations.
-- CORS behavior must be tested from the GitHub Pages origin and local dev.
+- Browser CORS behavior must still be tested from the actual GitHub Pages
+  origin and local dev; the terminal header probe is not a browser test.
 - The Worker deployment URL, production origin, and local development origin
   must be configured before release.
 - The API does not expose station coordinates, so nearby results cannot be
   ranked by distance.
-- The `hasActualDeparture: false` response shape and any scheduled timestamp
-  fields are not yet understood; do not infer them until investigated.
+- The meaning and reliability of `actualDeparture` when
+  `hasActualDeparture: false` remain undocumented, even though a timestamp was
+  observed in the live response.
 - Accessibility and browser support for geolocation, notifications, and PWA
   installation need validation on real mobile browsers.
 
@@ -123,6 +164,13 @@ successful station results.
 The service worker may cache the application shell, but never live CVAG or
 Worker API responses.
 
+The official [CVAG privacy information](https://www.cvag.de/datenschutz) says
+that timetable, real-time, and stop-timetable services use VMS servers, but it
+does not publish a machine-readable contract or rate-limit policy for these
+endpoints. No public CVAG rate limit or API usage condition was found during
+this investigation. Treat availability, permitted usage, and rate limits as
+release risks and seek operator confirmation before sustained public use.
+
 ## Investigation acceptance criteria
 
 Before production API integration, document the result of:
@@ -134,3 +182,45 @@ Before production API integration, document the result of:
 5. A decision to use direct CVAG access or the Worker proxy, with the reason.
 6. The actual response shape and handling decision when `hasActualDeparture`
    is false.
+
+## Reproducible manual checks
+
+Run these commands from a networked environment. Replace the origin with the
+actual local or GitHub Pages origin when testing CORS:
+
+```bash
+curl -i \
+  -H 'Origin: https://example.github.io/chemnitz-live/' \
+  'https://www.cvag.de/eza/mis/stations?minLat=50.830&maxLat=50.835&minLon=12.915&maxLon=12.925'
+
+curl -i \
+  -H 'Origin: https://example.github.io/chemnitz-live/' \
+  'https://www.cvag.de/eza/mis/stops/station/CAG-18'
+
+curl -sS \
+  'https://www.cvag.de/eza/mis/stops/station/CAG-18' \
+  | jq '.stops[] | select(.hasActualDeparture == false)'
+```
+
+For the actual browser CORS check, serve the app locally or open the deployed
+frontend, then run each request in DevTools Console:
+
+```js
+fetch('https://www.cvag.de/eza/mis/stations?minLat=50.830&maxLat=50.835&minLon=12.915&maxLon=12.925')
+  .then((response) => response.json())
+  .then(console.log)
+  .catch(console.error)
+
+fetch('https://www.cvag.de/eza/mis/stops/station/CAG-18')
+  .then((response) => response.json())
+  .then(console.log)
+  .catch(console.error)
+```
+
+Inspect the browser console for a CORS error and the Network panel for the
+response headers. To check timestamp conversion without assuming the machine's
+local timezone:
+
+```bash
+node -e "for (const ms of [1796418242131, 1796421180000]) console.log(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'full', timeStyle: 'long' }).format(new Date(ms)))"
+```
