@@ -28,6 +28,14 @@ Available checks:
 ```bash
 npm run lint
 npm run build
+npm run test
+```
+
+Worker development commands:
+
+```bash
+npm run worker:dev
+npm run worker:typecheck
 ```
 
 ## Product documentation
@@ -36,6 +44,7 @@ npm run build
 - [`docs/api.md`](docs/api.md) — CVAG contracts, timestamp handling, and proxy questions
 - [`docs/architecture.md`](docs/architecture.md) — proposed simple application structure
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
+- [`.env.example`](.env.example) — frontend API base URL example
 
 ## Project conventions
 

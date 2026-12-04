@@ -123,8 +123,94 @@ not reproduce browser enforcement. A browser-origin test from the actual local
 and production origins remains required.
 
 The API client therefore supports a configurable `VITE_API_BASE_URL`. The
-Cloudflare Worker is likely required for production, but it is intentionally
-not implemented in this step. GitHub Pages cannot route API requests to it.
+separately deployed Cloudflare Worker is the intended production transport;
+GitHub Pages cannot route API requests to it.
+
+## Cloudflare Worker implementation
+
+The Worker is implemented in [`worker/src/index.ts`](../worker/src/index.ts)
+and configured by [`worker/wrangler.toml`](../worker/wrangler.toml). Its
+upstream host is a constant (`https://www.cvag.de`); request input cannot select
+another host or redirect target. Only the two required endpoint families are
+allowed, with `GET` and `OPTIONS` methods.
+
+The Worker rejects unexpected query parameters, duplicate parameters, invalid
+station IDs, coordinates outside latitude/longitude ranges, inverted bounds,
+and bounding boxes larger than `0.25` degrees latitude or `0.5` degrees
+longitude. The latter limits are larger than the configured Chemnitz-wide box
+(`50.70..50.90`, `12.70..13.15`) while preventing broad proxy use.
+
+Responses are marked `Cache-Control: no-store`. Upstream status codes are
+preserved, including `429` and `5xx`, and `Retry-After` is forwarded when
+present. Upstream redirects are rejected and requests time out after the
+configured limit (8 seconds in the Wrangler configuration). The Worker uses
+`redirect: "manual"` because workerd requires an additional compatibility flag
+for `redirect: "error"`; no redirect is followed. The Worker does not log
+request coordinates or station IDs and has no database, authentication, or
+paid-service binding.
+
+For local diagnosis only, the `dev` Wrangler environment enables
+`DEV_DIAGNOSTICS=true`. It logs the upstream exception type and message without
+logging the request URL, station identifier, or coordinates. The production
+environment does not enable this flag, and production responses remain generic.
+
+The explicit CORS allowlist is configured through `ALLOWED_ORIGINS` and
+contains `https://shevandrin.github.io`, `http://localhost:5173`, and
+`http://127.0.0.1:5173` by default. CORS is not authentication; non-browser
+clients can still call the Worker URL.
+
+## Worker setup and deployment
+
+The repository includes Wrangler as a development dependency. A free
+Cloudflare account is sufficient:
+
+```bash
+npm install
+npx wrangler login
+npm run worker:typecheck
+npm run worker:dev
+```
+
+`worker:dev` starts the local Worker, normally at
+`http://localhost:8787`. In another terminal, test it with:
+
+```bash
+curl -i \
+  -H 'Origin: http://localhost:5173' \
+  'http://localhost:8787/eza/mis/stations?minLat=50.70&maxLat=50.90&minLon=12.70&maxLon=13.15'
+
+curl -i \
+  -H 'Origin: http://localhost:5173' \
+  'http://localhost:8787/eza/mis/stops/station/CAG-18'
+
+curl -i -X OPTIONS \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: GET' \
+  'http://localhost:8787/eza/mis/stops/station/CAG-18'
+```
+
+After reviewing local behavior, deploy manually from the repository root:
+
+```bash
+npm run worker:deploy
+```
+
+Wrangler prints the deployed HTTPS URL. Do not put that URL in the repository
+until the deployment exists. Set it locally in `.env.local` or in the GitHub
+Pages build environment using the root origin only:
+
+```bash
+VITE_API_BASE_URL=https://<your-worker-subdomain>.<your-account>.workers.dev
+```
+
+Do not append `/eza/mis`; the frontend API client constructs that path. The
+placeholder environment file is [`.env.example`](../.env.example).
+
+After setting the URL, run `npm run build` and verify browser requests from
+both `http://localhost:5173` and the deployed
+`https://shevandrin.github.io` origin. Check the browser Network panel for
+`Access-Control-Allow-Origin` and confirm that a non-allowlisted origin is not
+granted CORS access. Deployment is intentionally not automated by this step.
 
 ## Risks and open questions
 

@@ -85,6 +85,8 @@ src/
   domain/departures.ts
   domain/geo.ts
   domain/time.ts
+  api/cvagClient.ts
+  api/cvagTypes.ts
   persistence/preferences.ts
   app/useDepartureMonitor.ts
   components/ModeToggle.tsx
@@ -108,6 +110,10 @@ URL with `VITE_API_BASE_URL` at build time. The Worker allows only the required
 CVAG endpoint families, validates station IDs and bounding-box parameters,
 supports only `GET` and `OPTIONS`, and configures CORS for production and local
 development origins. CORS is not intended to block non-browser clients.
+
+The repository Worker lives under `worker/`, uses Wrangler, and is typechecked
+as part of the production build. It has no shared runtime state with the React
+frontend.
 
 The service worker caches only the application shell and static assets. It
 must not cache live departure or station API responses.

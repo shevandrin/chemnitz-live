@@ -57,21 +57,22 @@ manual request budget review.
 
 Purpose: make the chosen frontend-to-CVAG path deployable.
 
-Expected changes: if needed, add a separately deployed Worker source/config
-with its own HTTPS URL, plus `VITE_API_BASE_URL` configuration. The Worker
-must allow only required endpoint families, validate station IDs and bounding
-boxes, support only `GET`/`OPTIONS`, configure production/local CORS, and
-reject all other proxy targets. Otherwise document why direct access is
-acceptable.
+Expected changes: add a separately deployable Wrangler Worker under `worker/`
+with its own HTTPS URL, plus `VITE_API_BASE_URL` configuration and an example
+environment file. The Worker must allow only required endpoint families,
+validate station IDs and bounding boxes, support only `GET`/`OPTIONS`,
+configure production/local CORS, reject all other proxy targets, preserve
+upstream error statuses, and enforce a timeout. Do not deploy it automatically.
 
-Acceptance: station and departure requests succeed through the chosen path;
+Acceptance: local Worker station and departure requests succeed through the
+chosen path;
 unapproved paths, methods, station IDs, and bounding boxes are rejected; CORS
 works for the production frontend and local development; secrets and database
 bindings are unnecessary. Direct non-browser Worker access is understood as
 possible and is not treated as a security boundary.
 
-Testing: local Worker/HTTP checks or direct browser checks, then build with
-production configuration.
+Testing: mocked Worker tests, Worker typecheck, local `wrangler dev` HTTP
+checks, CORS preflight checks, then build with a configured API base URL.
 
 ## 5. Implement nearby-station search
 
