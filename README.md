@@ -45,6 +45,7 @@ npm run worker:typecheck
 - [`docs/architecture.md`](docs/architecture.md) — proposed simple application structure
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
+- [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
 - [`.env.example`](.env.example) — frontend API base URL example
 
 ## Project conventions

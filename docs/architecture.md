@@ -102,15 +102,15 @@ create a folder or abstraction without a consumer.
 
 ## Deployment shape
 
-GitHub Actions should lint and build on pull requests and publish the Vite
-build to GitHub Pages on the chosen default branch. Vite's `base` must support
-the repository subpath. PWA assets and the service worker must use the same
-base path. The Worker, if needed, is deployed separately and exposes its own
-HTTPS URL; GitHub Pages does not route requests to it. Set the frontend base
-URL with `VITE_API_BASE_URL` at build time. The Worker allows only the required
-CVAG endpoint families, validates station IDs and bounding-box parameters,
-supports only `GET` and `OPTIONS`, and configures CORS for production and local
-development origins. CORS is not intended to block non-browser clients.
+GitHub Actions lint and build on pull requests and publish the Vite build to
+GitHub Pages only after a successful `main` validation. Vite's `base` must
+support the repository subpath. PWA assets and the service worker use the same
+base path. The Worker is deployed separately and exposes its own HTTPS URL;
+GitHub Pages does not route requests to it. Set the frontend base URL with
+`VITE_API_BASE_URL` at build time. The Worker allows only the required CVAG
+endpoint families, validates station IDs and bounding-box parameters,
+supports only `GET` and `OPTIONS`, and configures CORS for production and
+local development origins. CORS is not intended to block non-browser clients.
 
 The repository Worker lives under `worker/`, uses Wrangler, and is typechecked
 as part of the production build. It has no shared runtime state with the React
