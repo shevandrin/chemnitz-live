@@ -41,6 +41,7 @@
 
 .app-description,
 .placeholder-message,
+.supporting-message,
 .app-footer p {
   color: var(--body-text);
 }
@@ -105,6 +106,48 @@
 
 .placeholder-message {
   margin: 1.25rem 0 0;
+}
+
+.nearby-content {
+  margin-top: 1.25rem;
+}
+
+.nearby-content > p {
+  margin: 0;
+}
+
+.state-message {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.state-message p {
+  margin: 0;
+}
+
+.state-message button {
+  width: fit-content;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  color: var(--heading-text);
+  background: var(--surface-background);
+  font: inherit;
+  cursor: pointer;
+}
+
+.state-message button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.station-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--heading-text);
 }
 
 .app-footer {
