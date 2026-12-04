@@ -119,6 +119,12 @@ frontend.
 The service worker caches only the application shell and static assets. It
 must not cache live departure or station API responses.
 
+PWA builds use `vite-plugin-pwa`. Production builds default to the GitHub
+Pages base path `/chemnitz-live/`, while local development uses `/`. The
+manifest, icons, and service-worker registration follow that base path. The
+service worker uses a prompt-style update flow and does not force an
+unexpected reload while departure information is being viewed.
+
 The first implementation should use a minimal, functional, accessible
 interface. Final visual design decisions are intentionally deferred.
 

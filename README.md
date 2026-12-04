@@ -11,10 +11,10 @@ selects that URL through `VITE_API_BASE_URL`.
 
 ## Current status
 
-The repository currently contains the Vite React TypeScript starter only. No
-application features have been implemented yet. The product requirements,
-technical investigation, architecture, and incremental delivery plan are in
-the [`docs/`](docs/) directory.
+The repository contains the React application shell, CVAG transport boundary,
+nearby and favorites flows, refresh lifecycle, and installable PWA metadata.
+The product requirements, technical investigation, architecture, and
+incremental delivery plan are in the [`docs/`](docs/) directory.
 
 ## Development
 
@@ -44,6 +44,7 @@ npm run worker:typecheck
 - [`docs/api.md`](docs/api.md) — CVAG contracts, timestamp handling, and proxy questions
 - [`docs/architecture.md`](docs/architecture.md) — proposed simple application structure
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
+- [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`.env.example`](.env.example) — frontend API base URL example
 
 ## Project conventions
