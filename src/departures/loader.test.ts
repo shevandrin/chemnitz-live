@@ -141,4 +141,18 @@ describe('departure loading', () => {
       expect.objectContaining({ status: 'success', departures: [] }),
     ])
   })
+
+  it('loads saved favorite stations without needing geolocation', async () => {
+    const client = clientFor(async (stationId) => ({
+      now,
+      departures: [departure('favorite', stationId, now + 5 * 60_000)],
+    }))
+
+    const groups = await loadDeparturesForStations(client, [
+      { id: 'CAG-18', displayName: 'Gespeicherte Haltestelle' },
+    ])
+
+    expect(groups[0].station.displayName).toBe('Gespeicherte Haltestelle')
+    expect(groups[0].departures).toHaveLength(1)
+  })
 })
