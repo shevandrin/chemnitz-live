@@ -25,6 +25,10 @@ Anwendungsshell und die während des Builds erzeugten statischen Assets. Es gibt
 keine Runtime-Caching-Regel. Antworten der CVAG-API und des Cloudflare Workers
 werden daher nicht vom Service Worker gecacht.
 
+Die lokal eingebundenen Doto-WOFF2-Dateien für die Gewichte 400 und 700 gehören
+zu den statischen Assets und werden ebenfalls precacht. Die Lizenz liegt als
+`src/assets/fonts/OFL.txt` neben den Dateien.
+
 Updates verwenden die sichere `prompt`-Strategie. Ein neues Service-Worker-
 Release übernimmt nicht ungefragt während der Anzeige von Abfahrten. Nach
 einem neuen Deployment wird das Update beim nächsten Seitenaufruf oder bei der

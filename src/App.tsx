@@ -19,7 +19,6 @@ import {
   writeMonitorMode,
 } from './storage/preferences'
 import { StationPicker } from './stations/StationPicker'
-import { formatDepartureTime } from './domain/time'
 import {
   COUNTDOWN_INTERVAL_MS,
   DEPARTURE_POLL_INTERVAL_MS,
@@ -46,6 +45,22 @@ interface RefreshOutcome {
 const cvagClient = createCvagClient()
 const geolocation = createGeolocationAdapter()
 
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20 11a8 8 0 0 0-14.7-4L3 10m0-4v4h4M4 13a8 8 0 0 0 14.7 4L21 14m0 4v-4h-4" />
+    </svg>
+  )
+}
+
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
 function App() {
   const [mode, setMode] = useState<MonitorMode>(() => readMonitorMode())
   const [favorites, setFavorites] = useState<FavoriteStation[]>(() => readFavorites())
@@ -54,7 +69,6 @@ function App() {
   const [departureGroups, setDepartureGroups] = useState<DepartureStationGroup[]>([])
   const [departureState, setDepartureState] = useState<DepartureViewState>('idle')
   const [displayNowMs, setDisplayNowMs] = useState(0)
-  const [lastSuccessfulUpdateAt, setLastSuccessfulUpdateAt] = useState<number | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const requestVersion = useRef(0)
   const nearbyController = useRef(createNearbySearchController(cvagClient))
@@ -109,7 +123,6 @@ function App() {
     commitDepartureGroups([])
     setDepartureState('idle')
     setDisplayNowMs(0)
-    setLastSuccessfulUpdateAt(null)
   }, [commitDepartureGroups])
 
   const refreshDepartureStations = useCallback(
@@ -156,7 +169,6 @@ function App() {
         setDepartureState('ready')
 
         if (!hasFailure) {
-          setLastSuccessfulUpdateAt(Date.now())
           backoffFailureCount.current = 0
         }
 
@@ -276,6 +288,14 @@ function App() {
     },
     [clearPollTimer, favorites, refreshDepartureStations, resetDepartureState, schedulePoll],
   )
+
+  const refreshCurrentMode = useCallback(() => {
+    if (modeRef.current === 'nearby') {
+      void loadNearbyStations(true)
+    } else {
+      void loadFavoriteDepartures(true)
+    }
+  }, [loadFavoriteDepartures, loadNearbyStations])
 
   const runAutomaticRefresh = useCallback(async () => {
     if (document.visibilityState === 'hidden' || refreshInFlight.current) {
@@ -402,16 +422,32 @@ function App() {
     setMode(nextMode)
   }, [commitDepartureGroups, mode])
 
-  const updatedLabel = lastSuccessfulUpdateAt === null
-    ? null
-    : formatDepartureTime(lastSuccessfulUpdateAt)
-
   return (
     <div className="app-shell">
       <header className="app-header">
-        <p className="app-kicker">Chemnitz</p>
-        <h1>Chemnitz Live</h1>
-        <p className="app-description">Abfahrten in deiner Nähe auf einen Blick.</p>
+        <div className="app-toolbar">
+          <h1>Chemnitz Live</h1>
+          <div className="toolbar-actions">
+            <button
+              className="icon-button"
+              type="button"
+              aria-label="Abfahrten aktualisieren"
+              onClick={refreshCurrentMode}
+            >
+              <RefreshIcon />
+            </button>
+            {mode === 'favorites' && (
+              <button
+                className="icon-button"
+                type="button"
+                aria-label="Haltestelle zu Favoriten hinzufügen"
+                onClick={() => setPickerOpen(true)}
+              >
+                <PlusIcon />
+              </button>
+            )}
+          </div>
+        </div>
       </header>
 
       <main className="app-main">
@@ -425,11 +461,7 @@ function App() {
         </nav>
 
         {mode === 'nearby' ? (
-          <section className="mode-panel" aria-labelledby="nearby-heading">
-            <div className="section-heading">
-              <p className="section-label">Aktueller Modus</p>
-              <h2 id="nearby-heading">In meiner Nähe</h2>
-            </div>
+          <section className="mode-panel" aria-label="In meiner Nähe">
             <div className="nearby-content">
               {nearbyState === 'loading-location' && <p role="status">Standort wird ermittelt …</p>}
               {nearbyState === 'loading-stations' && <p role="status">Haltestellen werden gesucht …</p>}
@@ -437,41 +469,40 @@ function App() {
               {nearbyState === 'location-unavailable' && <div className="state-message" role="alert"><p>Standort nicht verfügbar</p><button type="button" onClick={() => void loadNearbyStations(false)}>Erneut versuchen</button></div>}
               {nearbyState === 'empty' && <div className="state-message"><p>Keine Haltestellen gefunden</p><button type="button" onClick={() => void loadNearbyStations(false)}>Erneut suchen</button></div>}
               {nearbyState === 'error' && <div className="state-message" role="alert"><p>Haltestellen konnten nicht geladen werden</p><button type="button" onClick={() => void loadNearbyStations(true)}>Erneut versuchen</button></div>}
-              {nearbyStations.length > 0 && <ul className="station-list">
-                {nearbyStations.map((station) => {
-                  const isFavorite = favoriteIds.has(station.id)
-                  return <li key={station.id}><span>{station.displayName}</span><button type="button" aria-label={`${station.displayName} ${isFavorite ? 'aus Favoriten entfernen' : 'zu Favoriten hinzufügen'}`} onClick={() => isFavorite ? removeStationFromFavorites(station.id) : addStationToFavorites(station)}>{isFavorite ? 'Favorit entfernen' : 'Zu Favoriten'}</button></li>
-                })}
-              </ul>}
             </div>
-            <div className="mode-actions">
-              <button type="button" onClick={() => setPickerOpen(true)}>Haltestelle auswählen</button>
-              {nearbyStations.length > 0 && <button type="button" onClick={() => void loadNearbyStations(true)}>Aktualisieren</button>}
-            </div>
-            {nearbyStations.length > 0 && <DepartureGroups groups={departureGroups} state={departureState} referenceNowMs={displayNowMs} />}
+            {nearbyStations.length > 0 && (
+              <DepartureGroups
+                groups={departureGroups}
+                state={departureState}
+                referenceNowMs={displayNowMs}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={(station) => favoriteIds.has(station.id)
+                  ? removeStationFromFavorites(station.id)
+                  : addStationToFavorites(station)}
+              />
+            )}
           </section>
         ) : (
-          <section className="mode-panel" aria-labelledby="favorites-heading">
-            <div className="section-heading">
-              <p className="section-label">Aktueller Modus</p>
-              <h2 id="favorites-heading">Favoriten</h2>
-            </div>
-            <div className="mode-actions">
-              <button type="button" onClick={() => setPickerOpen(true)}>Haltestelle hinzufügen</button>
-              {favorites.length > 0 && <button type="button" onClick={() => void loadFavoriteDepartures(true)}>Aktualisieren</button>}
-            </div>
-            {favorites.length === 0 ? <p className="placeholder-message">Keine Favoriten gespeichert</p> : <DepartureGroups groups={departureGroups} state={departureState} referenceNowMs={displayNowMs} />}
-            {favorites.length > 0 && <ul className="favorite-list">
-              {favorites.map((favorite) => <li key={favorite.id}><span>{favorite.displayName}</span><button type="button" aria-label={`${favorite.displayName} aus Favoriten entfernen`} onClick={() => removeStationFromFavorites(favorite.id)}>Entfernen</button></li>)}
-            </ul>}
+          <section className="mode-panel" aria-label="Favoriten">
+            {favorites.length === 0 ? (
+              <div className="empty-mode-state">
+                <p className="placeholder-message">Keine Favoriten gespeichert</p>
+                <button type="button" onClick={() => setPickerOpen(true)}>Haltestelle hinzufügen</button>
+              </div>
+            ) : (
+              <DepartureGroups
+                groups={departureGroups}
+                state={departureState}
+                referenceNowMs={displayNowMs}
+                favoriteIds={favoriteIds}
+                onToggleFavorite={(station) => removeStationFromFavorites(station.id)}
+              />
+            )}
           </section>
         )}
 
-        {updatedLabel !== null && <p className="update-information">Aktualisiert um {updatedLabel}</p>}
         {pickerOpen && <StationPicker client={cvagClient} favoriteIds={favoriteIds} onAdd={addStationToFavorites} onClose={() => setPickerOpen(false)} />}
       </main>
-
-      <footer className="app-footer"><p>Abfahrtsmonitor für den öffentlichen Nahverkehr in Chemnitz.</p></footer>
     </div>
   )
 }

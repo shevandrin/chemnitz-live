@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
+    build: {
+      assetsInlineLimit: 0,
+    },
     plugins: [
       react(),
       VitePWA({
@@ -36,8 +39,8 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           start_url: base,
           scope: base,
-          theme_color: '#174a5b',
-          background_color: '#e8f0f3',
+          theme_color: '#090909',
+          background_color: '#090909',
           icons: [
             {
               src: 'icons/icon-192.png',

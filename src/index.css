@@ -1,16 +1,54 @@
-:root {
-  --body-text: #4b5563;
-  --heading-text: #172033;
-  --muted-text: #667085;
-  --page-background: #f7f8fa;
-  --surface-background: #ffffff;
-  --selected-background: #e8eef8;
-  --border-color: #d7dce5;
-  --focus-color: #315ea8;
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/doto-latin-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F;
+}
 
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: var(--body-text);
-  background: var(--page-background);
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/doto-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC;
+}
+
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/doto-latin-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F;
+}
+
+@font-face {
+  font-family: 'Doto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/doto-latin-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC;
+}
+
+:root {
+  --app-background: #090909;
+  --station-card-background: #151515;
+  --led-background: #080704;
+  --led-primary: #ffbf40;
+  --led-secondary: #98723b;
+  --card-border: #303030;
+  --primary-text: #f5f5f5;
+  --secondary-text: #999999;
+  --focus-color: #ffb52e;
+
+  color: var(--primary-text);
+  background: var(--app-background);
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -21,11 +59,22 @@
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--app-background);
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: var(--page-background);
+  background: var(--app-background);
+}
+
+button,
+input {
+  font: inherit;
 }
 
 button {
@@ -34,5 +83,5 @@ button {
 
 #root {
   min-height: 100svh;
-  background: var(--surface-background);
+  background: var(--app-background);
 }

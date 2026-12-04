@@ -167,6 +167,29 @@ subpath; refresh/deep-link behavior is acceptable for the single-page app.
 
 Testing: local workflow-equivalent commands and one deployed smoke test.
 
+## 10.1 LED departure board design
+
+Purpose: give the deployed monitor a distinctive, compact physical departure-
+board visual identity without changing transport, persistence, refresh, or
+deployment behavior.
+
+Expected changes: dark LED-board design tokens, compact toolbar and segmented
+mode control, station cards with direct favorite toggles, responsive
+three-column departure displays, restrained dot-matrix texture, and a
+self-hosted freely licensed dot-matrix font. Keep the existing application
+icons and all domain/API behavior unchanged.
+
+Acceptance: the installed mobile PWA uses a permanent dark theme; station
+cards show names, favorite controls, per-station update/error states, and
+adaptive LED displays with line, destination, remaining time, absolute Berlin
+time, transport/timing metadata, and platform when available. Long names wrap
+without horizontal scrolling, controls remain accessible, and existing modes,
+favorites, geolocation, polling, countdowns, and API requests behave as
+before.
+
+Testing: `npm run test`, `npm run lint`, `npm run build`, production asset and
+font precache checks, then narrow iPhone and desktop browser visual checks.
+
 ## 11. Polish accessibility and release readiness
 
 Purpose: validate the complete first release without expanding scope.

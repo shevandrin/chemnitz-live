@@ -1,8 +1,9 @@
-import type { TransportMode } from '../domain/models'
+import type { Station, TransportMode } from '../domain/models'
 import {
   filterDeparturesWithinNext30Minutes,
   formatDepartureTime,
   formatRemainingTime,
+  getRemainingMinutes,
   sortDeparturesChronologically,
 } from '../domain/time'
 import { isDepartureGroupStale } from './freshness'
@@ -14,6 +15,8 @@ interface DepartureGroupsProps {
   groups: readonly DepartureStationGroup[]
   state: DepartureViewState
   referenceNowMs: number
+  favoriteIds: ReadonlySet<string>
+  onToggleFavorite: (station: Station) => void
 }
 
 function transportModeLabel(mode: TransportMode): string {
@@ -31,6 +34,21 @@ function transportModeLabel(mode: TransportMode): string {
   }
 }
 
+function transportModeIcon(mode: TransportMode): string {
+  switch (mode) {
+    case 'bus':
+      return '🚌'
+    case 'tram':
+      return '🚋'
+    case 'train':
+      return '🚆'
+    case 'ferry':
+      return '⛴️'
+    default:
+      return '•'
+  }
+}
+
 function DepartureRow({
   departure,
   clockOffsetMs,
@@ -42,30 +60,45 @@ function DepartureRow({
 }) {
   const departureAt = departure.timing.departureAt
   const remaining = formatRemainingTime(departureAt, referenceNowMs + clockOffsetMs)
+  const remainingMinutes = getRemainingMinutes(departureAt, referenceNowMs + clockOffsetMs)
   const absoluteTime = formatDepartureTime(departureAt)
 
-  if (remaining === null || absoluteTime === null) {
+  if (remaining === null || remainingMinutes === null || absoluteTime === null) {
     return null
   }
 
-  const timingLabel =
-    departure.timing.kind === 'realtime'
-      ? 'Echtzeit'
-      : 'Planzeit – nicht bestätigt'
+  const isRealtime = departure.timing.kind === 'realtime'
+  const timingLabel = isRealtime ? 'Echtzeit bestätigt' : 'Planzeit – nicht bestätigt'
 
   return (
     <li className="departure-row">
-      <div className="departure-primary">
-        <strong>{remaining}</strong>
-        <span>{departure.line}</span>
-      </div>
-      <div className="departure-details">
+      <span className="departure-line"><span className="sr-only">Linie </span>{departure.line}</span>
+      <span className="departure-destination">
         <span>{departure.destination}</span>
-        <span>{transportModeLabel(departure.transportMode)}</span>
-        <span>{absoluteTime} Uhr</span>
-        <span>{timingLabel}</span>
-        {departure.platform !== null && <span>Bahnsteig {departure.platform}</span>}
-      </div>
+        <span className="departure-meta">
+          <span
+            className="departure-meta-icon"
+            role="img"
+            aria-label={transportModeLabel(departure.transportMode)}
+          >
+            {transportModeIcon(departure.transportMode)}
+          </span>
+          <span
+            className={`departure-meta-icon ${isRealtime ? 'timing-realtime' : 'timing-scheduled'}`}
+            role="img"
+            aria-label={timingLabel}
+          >
+            {isRealtime ? '●' : '◌'}
+          </span>
+          {departure.platform !== null && <span>Bahnsteig {departure.platform}</span>}
+        </span>
+      </span>
+      <span className="departure-time">
+        <span className="remaining-value">
+          {remaining === 'Jetzt' ? <strong>Jetzt</strong> : <><strong>{remainingMinutes}</strong><small className="remaining-unit">min</small></>}
+        </span>
+        <small className="absolute-time">{absoluteTime}</small>
+      </span>
     </li>
   )
 }
@@ -74,6 +107,8 @@ export function DepartureGroups({
   groups,
   state,
   referenceNowMs,
+  favoriteIds,
+  onToggleFavorite,
 }: DepartureGroupsProps) {
   if (state === 'loading' && groups.length === 0) {
     return <p role="status">Abfahrten werden geladen …</p>
@@ -100,8 +135,19 @@ export function DepartureGroups({
         )
 
         return (
-          <section className="station-group" key={group.station.id}>
-            <h3>{group.station.displayName}</h3>
+          <section className="station-card" key={group.station.id}>
+            <header className="station-card-header">
+              <h3>{group.station.displayName}</h3>
+              <button
+                className="favorite-toggle"
+                type="button"
+                aria-pressed={favoriteIds.has(group.station.id)}
+                aria-label={`${group.station.displayName} ${favoriteIds.has(group.station.id) ? 'aus Favoriten entfernen' : 'zu Favoriten hinzufügen'}`}
+                onClick={() => onToggleFavorite(group.station)}
+              >
+                <span aria-hidden="true">{favoriteIds.has(group.station.id) ? '★' : '☆'}</span>
+              </button>
+            </header>
             {group.status === 'error' && group.departures.length === 0 && (
               <p role="alert">Abfahrten konnten nicht geladen werden</p>
             )}
@@ -114,23 +160,40 @@ export function DepartureGroups({
               <p className="stale-message">Daten möglicherweise veraltet</p>
             )}
             {group.status !== 'error' && visibleDepartures.length === 0 && (
-              <p>Keine Abfahrten in den nächsten 30 Minuten</p>
+              <div className="led-display led-display-empty">
+                <p>Keine Abfahrten in den nächsten 30 Minuten</p>
+              </div>
             )}
             {group.status === 'error' && group.departures.length > 0 && visibleDepartures.length === 0 && (
               <p>Keine aktuellen Abfahrten in den nächsten 30 Minuten</p>
             )}
             {visibleDepartures.length > 0 && (
-              <ul className="departure-list">
-                {visibleDepartures.map((departure) => (
-                  <DepartureRow
-                    key={departure.id}
-                    departure={departure}
-                    clockOffsetMs={group.clockOffsetMs ?? 0}
-                    referenceNowMs={referenceNowMs}
-                  />
-                ))}
-              </ul>
+              <div className="led-display" aria-label={`Abfahrten ab ${group.station.displayName}`}>
+                <div className="led-columns" aria-hidden="true">
+                  <span>Linie</span>
+                  <span>Richtung</span>
+                  <span>Abfahrt</span>
+                </div>
+                <ul className="departure-list">
+                  {visibleDepartures.map((departure) => (
+                    <DepartureRow
+                      key={departure.id}
+                      departure={departure}
+                      clockOffsetMs={group.clockOffsetMs ?? 0}
+                      referenceNowMs={referenceNowMs}
+                    />
+                  ))}
+                </ul>
+              </div>
             )}
+            <p className="station-update">
+              {group.status === 'success' && !groupStale && group.lastSuccessfulAtMs !== null && (
+                <span className="fresh-indicator" role="img" aria-label="Daten aktuell">●</span>
+              )}
+              {group.lastSuccessfulAtMs === null
+                ? 'Noch keine erfolgreiche Aktualisierung'
+                : `Aktualisiert um ${formatDepartureTime(group.lastSuccessfulAtMs)}`}
+            </p>
           </section>
         )
       })}

@@ -126,7 +126,13 @@ service worker uses a prompt-style update flow and does not force an
 unexpected reload while departure information is being viewed.
 
 The first implementation should use a minimal, functional, accessible
-interface. Final visual design decisions are intentionally deferred.
+interface. The current visual direction is a permanent dark LED departure
+board: station cards use dark surfaces, departure data uses bright amber Doto
+dot-matrix typography (including a heavier 700 weight) with a barely visible
+dot texture, and system typography is
+used for controls and status messages. Doto is self-hosted under the SIL Open
+Font License; its license is kept beside the font assets. This visual layer
+does not own or change domain, API, persistence, geolocation, or refresh logic.
 
 ## Security and privacy
 
