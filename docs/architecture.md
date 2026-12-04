@@ -74,7 +74,8 @@ Countdown rendering uses local state/timers and does not call the API. Hidden
 tabs clear the interval; becoming visible triggers a refresh subject to the
 in-flight guard. Departure requests have a concurrency limit, obsolete
 requests are aborted or ignored, partial failures are retained, and network,
-429, and 5xx errors trigger capped backoff.
+429, and 5xx errors trigger client-generated capped backoff. An explicit
+`Retry-After` value from the server is honored without the client cap.
 
 ## Suggested source structure
 

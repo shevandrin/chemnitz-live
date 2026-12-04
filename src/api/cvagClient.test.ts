@@ -163,6 +163,24 @@ describe('CVAG client', () => {
     })
   })
 
+  it('parses Retry-After for refresh backoff', async () => {
+    const client = createCvagClient({
+      baseUrl,
+      fetchImpl: fetchReturning(
+        new Response('rate limited', {
+          status: 429,
+          headers: { 'retry-after': '30' },
+        }),
+      ),
+    })
+
+    await expect(client.findStations(bounds)).rejects.toMatchObject({
+      kind: 'http',
+      status: 429,
+      retryAfterMs: 30_000,
+    })
+  })
+
   it('surfaces network and invalid JSON errors', async () => {
     const networkClient = createCvagClient({
       baseUrl,

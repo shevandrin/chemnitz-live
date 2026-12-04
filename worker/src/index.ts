@@ -80,6 +80,7 @@ function addCorsHeaders(
     headers.set('Access-Control-Allow-Methods', ALLOWED_METHODS)
     headers.set('Access-Control-Allow-Headers', ALLOWED_HEADERS)
     headers.set('Access-Control-Max-Age', '600')
+    headers.set('Access-Control-Expose-Headers', 'Retry-After')
   }
 }
 

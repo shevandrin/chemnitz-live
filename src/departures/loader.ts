@@ -16,6 +16,7 @@ export interface DepartureStationGroup {
   status: DepartureStationStatus
   error: unknown | null
   clockOffsetMs: number | null
+  lastSuccessfulAtMs: number | null
 }
 
 function uniqueStations(stations: readonly Station[]): Station[] {
@@ -49,6 +50,7 @@ async function loadStationDepartures(
     status: 'success',
     error: null,
     clockOffsetMs,
+    lastSuccessfulAtMs: Date.now(),
   }
 }
 
@@ -88,6 +90,7 @@ export async function loadDeparturesForStations(
           status: 'error',
           error,
           clockOffsetMs: null,
+          lastSuccessfulAtMs: null,
         }
       }
     }

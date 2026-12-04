@@ -161,6 +161,7 @@ describe('Cloudflare Worker proxy', () => {
 
     expect(response.status).toBe(429)
     expect(response.headers.get('retry-after')).toBe('30')
+    expect(response.headers.get('access-control-expose-headers')).toBe('Retry-After')
   })
 
   it('rejects upstream redirects without following them', async () => {

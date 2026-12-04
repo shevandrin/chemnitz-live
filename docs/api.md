@@ -142,7 +142,9 @@ longitude. The latter limits are larger than the configured Chemnitz-wide box
 
 Responses are marked `Cache-Control: no-store`. Upstream status codes are
 preserved, including `429` and `5xx`, and `Retry-After` is forwarded when
-present. Upstream redirects are rejected and requests time out after the
+present. For allowlisted browser origins, the Worker exposes `Retry-After` via
+`Access-Control-Expose-Headers` so the frontend can honor the server delay.
+Upstream redirects are rejected and requests time out after the
 configured limit (8 seconds in the Wrangler configuration). The Worker uses
 `redirect: "manual"` because workerd requires an additional compatibility flag
 for `redirect: "error"`; no redirect is followed. The Worker does not log
@@ -249,6 +251,21 @@ successful station results.
 
 The service worker may cache the application shell, but never live CVAG or
 Worker API responses.
+
+The current refresh policy polls departures every 30 seconds while visible and
+updates local countdown rendering every second without another request. Each
+station is considered potentially stale after 120 seconds since its own last
+successful update; a failed station is marked stale immediately while its
+previous data is retained. Transient network, timeout, HTTP 429, and HTTP 5xx
+failures use delays of 5, 15, 30, 60, 120, then 300 seconds. A valid
+`Retry-After` value is honored exactly, even when it exceeds 300 seconds; the
+300-second cap applies only to client-generated exponential backoff, so the
+client never retries earlier than requested by the server. Permanent client
+errors are not retried aggressively. A completely successful cycle resets the
+backoff and updates the global successful-update timestamp. Each station also
+tracks its own last successful update and freshness independently. Failed
+station requests retain their previous successful data when available and do
+not make successfully refreshed stations stale.
 
 The official [CVAG privacy information](https://www.cvag.de/datenschutz) says
 that timetable, real-time, and stop-timetable services use VMS servers, but it

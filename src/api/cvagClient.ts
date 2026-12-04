@@ -21,16 +21,19 @@ type CvagApiErrorKind =
 export class CvagApiError extends Error {
   readonly kind: CvagApiErrorKind
   readonly status: number | undefined
+  readonly retryAfterMs: number | undefined
 
   constructor(
     kind: CvagApiErrorKind,
     message: string,
     status?: number,
+    retryAfterMs?: number,
   ) {
     super(message)
     this.name = 'CvagApiError'
     this.kind = kind
     this.status = status
+    this.retryAfterMs = retryAfterMs
   }
 }
 
@@ -252,6 +255,22 @@ function createRequestUrl(baseUrl: string, path: string): URL {
   return new URL(`${normalizeBaseUrl(baseUrl)}${path}`)
 }
 
+function parseRetryAfter(value: string | null, nowMs = Date.now()): number | undefined {
+  if (value === null) {
+    return undefined
+  }
+
+  const seconds = Number(value)
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return seconds * 1_000
+  }
+
+  const timestamp = Date.parse(value)
+  return Number.isFinite(timestamp) && timestamp >= nowMs
+    ? timestamp - nowMs
+    : undefined
+}
+
 async function requestJson<T>(
   url: URL,
   validate: (value: unknown) => T,
@@ -295,6 +314,7 @@ async function requestJson<T>(
         'http',
         `CVAG antwortete mit HTTP ${response.status}.`,
         response.status,
+        parseRetryAfter(response.headers.get('retry-after')),
       )
     }
 
