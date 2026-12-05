@@ -29,13 +29,17 @@ Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 All v1.1.0 implementation and production verification checks are complete.
 
-## v1.1.1 — Platform Grouping — Next milestone
+## v1.1.1 — Platform Grouping — Ready for release
 
-- Group visible departures by the platform information returned by CVAG.
-- Preserve the flat chronological view when platform information is absent.
-- Keep unknown-platform departures separate and last when mixed data is present.
+- [x] Group visible departures by the platform information returned by CVAG.
+- [x] Preserve the flat chronological view when platform information is absent.
+- [x] Keep unknown-platform departures separate and last when mixed data is
+  present.
 
-## v1.2.0 — Multimodal Transport
+All 19 manual verification checks passed. Final automated verification and
+production deployment checks remain before publication.
+
+## v1.2.0 — Multimodal Transport — Next planned milestone
 
 - Research available railway departure APIs.
 - Evaluate free access, usage conditions, and rate limits.

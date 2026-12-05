@@ -32,6 +32,10 @@ and request-free per-station horizon expansion. CVAG availability limitations
 remain documented in
 [`docs/api.md`](docs/api.md).
 
+The v1.1.1 Platform Grouping implementation is ready for release after final
+automated verification and production deployment checks. Platform availability
+is incomplete and station-dependent; missing values are never inferred.
+
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG
 endpoint families.
@@ -73,7 +77,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and the prepared v1.1.0 entry
+- [`CHANGELOG.md`](CHANGELOG.md) — release notes for v1.0.0 through the unreleased v1.1.1 entry
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog

@@ -65,6 +65,10 @@ identifiers remain valid. Platform grouping is applied only to the current
 already-filtered departure list; missing platform data is not inferred from
 lines, destinations, or static station mappings.
 
+Platform availability is incomplete and station-dependent. Observed responses
+show substantial variation between stations, so the absence of a platform
+must not be interpreted as evidence that no platform exists.
+
 ## Investigation results (2026-12-04)
 
 The endpoints were queried directly over HTTPS from the development

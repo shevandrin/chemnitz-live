@@ -157,3 +157,22 @@ Current status: v1.1.0 was published on 2026-12-05.
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
+## v1.1.1 Platform Grouping release checklist
+
+- [x] Platform grouping was manually verified with all 19 checks passing.
+- [x] Stations without platform information retain the flat chronological
+      layout.
+- [x] Mixed known and unknown platform values are grouped correctly, with the
+      unknown-platform group last.
+- [x] Horizon filtering and station-wide expansion remain compatible with
+      grouping.
+- [x] Platform grouping does not introduce additional API requests or require
+      Worker redeployment.
+- [ ] Run final `npm run test`, `npm run lint`, `npm run build`, and the
+      applicable dependency audit in a working Node.js environment.
+- [ ] Complete production deployment and smoke checks for v1.1.1.
+
+Current status: v1.1.1 is ready for release, but has not been published.
+CVAG platform availability remains incomplete and station-dependent; missing
+platform values are never inferred.
+

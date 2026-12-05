@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.1.1] - Unreleased
+
+### Added
+
+- Automatic departure grouping by the platform information returned by CVAG.
+- Natural platform ordering and chronological ordering within each group.
+- Separate handling for departures without platform information.
+
+### Improved
+
+- Stations without platform data retain the existing flat chronological layout.
+- Platform grouping remains compatible with personalized departure horizons and
+  station-wide 30-minute horizon expansion.
+
+### Limitations
+
+- Platform availability is incomplete and station-dependent. Missing values are
+  never inferred from lines, destinations, or static mappings.
+- CVAG usage conditions, rate limits, and long-term availability remain
+  unverified.
+
+### Release status
+
+The implementation and manual verification are complete. v1.1.1 is ready for
+release after final automated verification and production deployment checks.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
@@ -37,6 +63,8 @@
 
 v1.1.0 was published on 2026-12-05. The v1.0.0 entry below remains the
 historical stable release record.
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 ## [1.0.0] - Released
 
@@ -85,6 +113,4 @@ historical stable release record.
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
 The next planned milestone is v1.2.0 — Multimodal Transport.
-
-GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 

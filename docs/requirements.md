@@ -117,6 +117,9 @@ station does not trigger an API request.
 - Mobile-first layout and touch-friendly controls.
 - The current released interface uses the approved permanent dark LED
   departure-board design; future work must preserve its minimal presentation.
+- When platform information is available, visible departures may be grouped by
+  normalized platform. Stations without platform data retain the flat
+  chronological layout; missing platforms are never inferred.
 
 ## Non-functional acceptance criteria
 

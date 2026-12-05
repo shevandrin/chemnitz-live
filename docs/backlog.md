@@ -323,7 +323,10 @@ production verification.
     created.
 - Technical dependencies: Existing normalized `Departure.platform` field,
   departure filtering, and future departure-board UI integration.
-- Status: In progress
+- Verification: Commit 3 manual verification passed all 19 checks. Platform
+  availability remains incomplete and station-dependent; missing values are
+  never inferred.
+- Status: Completed
 
 ## v1.2.0 — Multimodal Transport
 
