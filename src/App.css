@@ -293,7 +293,7 @@ input:focus-visible {
   flex-wrap: wrap;
   gap: 0.25rem 0.55rem;
   margin-top: 0.25rem;
-  color: var(--led-secondary);
+  color: var(--led-readable-secondary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 0.64rem;
   line-height: 1.35;
@@ -340,14 +340,14 @@ input:focus-visible {
 }
 
 .remaining-unit {
-  color: var(--led-secondary);
+  color: var(--led-readable-secondary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
 }
 
 .absolute-time {
-  color: #c4934f;
+  color: var(--led-readable-secondary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 0.68rem;
   white-space: nowrap;
@@ -370,10 +370,26 @@ input:focus-visible {
   padding: 0 0.2rem;
 }
 
+.station-picker-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(1rem + env(safe-area-inset-top)) 0.75rem
+    calc(1rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: rgb(0 0 0 / 78%);
+}
+
 .station-picker {
   display: grid;
+  width: min(100%, 36rem);
+  max-height: calc(100svh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   gap: 0.8rem;
   padding: 1rem;
+  overflow-y: auto;
   border: 1px solid var(--card-border);
   border-radius: 0.8rem;
   background: var(--station-card-background);
