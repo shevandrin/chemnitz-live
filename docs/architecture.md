@@ -67,9 +67,10 @@ safely. Restoring `favorites` mode must not trigger geolocation.
 ### Refresh controller
 
 The controller owns one in-flight request at a time, a 30-second visible
-interval, a visibility-change listener, manual refresh, and last-successful
-update metadata. In Nearby mode, location is obtained at startup, mode switch,
-visibility return, and manual refresh, but not during each polling interval.
+interval, a visibility-change listener, manual refresh, and per-station
+last-successful update metadata. In Nearby mode, location is obtained at
+startup, mode switch, visibility return, and manual refresh, but not during
+each polling interval.
 Countdown rendering uses local state/timers and does not call the API. Hidden
 tabs clear the interval; becoming visible triggers a refresh subject to the
 in-flight guard. Departure requests have a concurrency limit, obsolete

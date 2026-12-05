@@ -161,14 +161,18 @@ export function DepartureGroups({
             )}
             {group.status !== 'error' && visibleDepartures.length === 0 && (
               <div className="led-display led-display-empty">
-                <p>Keine Abfahrten in den nächsten 30 Minuten</p>
+                <p role="status">Keine Abfahrten in den nächsten 30 Minuten</p>
               </div>
             )}
             {group.status === 'error' && group.departures.length > 0 && visibleDepartures.length === 0 && (
               <p>Keine aktuellen Abfahrten in den nächsten 30 Minuten</p>
             )}
             {visibleDepartures.length > 0 && (
-              <div className="led-display" aria-label={`Abfahrten ab ${group.station.displayName}`}>
+              <div
+                className="led-display"
+                role="region"
+                aria-label={`Abfahrten ab ${group.station.displayName}`}
+              >
                 <div className="led-columns" aria-hidden="true">
                   <span>Linie</span>
                   <span>Richtung</span>

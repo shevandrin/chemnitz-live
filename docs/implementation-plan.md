@@ -214,12 +214,18 @@ built icon files, and service-worker precache entries.
 
 Purpose: validate the complete first release without expanding scope.
 
-Expected changes: semantic labels, live-region status updates, contrast/focus
-fixes, reduced-motion handling, error copy, and a concise release checklist.
+Expected changes: semantic labels, restrained live-region status updates,
+contrast/focus fixes, reduced-motion handling, error copy, v1.0.0 metadata,
+dependency review, and a concise release checklist.
 
 Acceptance: keyboard and screen-reader status changes are understandable;
-touch targets are usable; all requirements in `docs/requirements.md` have an
-explicit test result or documented limitation.
+touch targets are usable; countdown updates do not continuously announce;
+production and development dependency audits are recorded; all requirements
+in `docs/requirements.md` have an explicit test result or documented
+limitation; and `CHANGELOG.md` plus `docs/release-checklist.md` are ready for
+review.
 
-Testing: lint/build, focused automated suite, mobile browser checks, offline,
-permission, and stale-data scenarios.
+Testing: lint/build, full automated suite, `npm audit`, narrow mobile viewport
+checks at 320/375/390/430 CSS pixels, desktop checks, offline, permission, and
+stale-data scenarios. Browser-only checks that cannot run in the current
+environment must remain explicitly documented.

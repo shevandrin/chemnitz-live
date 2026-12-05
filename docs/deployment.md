@@ -79,6 +79,19 @@ gestartet werden.
 - **Keine Live-Daten:** Worker-URL, Browser-CORS und die Network-Fehler prüfen.
   Der Worker wird nicht durch diesen Workflow deployt.
 
+## Release und Rollback
+
+Vor einem v1.0.0-Release die Schritte in
+[`docs/release-checklist.md`](release-checklist.md) ausführen. Die Version
+steht in `package.json` und `package-lock.json`; Git-Tags und GitHub Releases
+werden erst nach ausdrücklicher Freigabe erstellt.
+
+Ein Frontend-Rollback erfolgt durch das erneute Veröffentlichen eines zuvor
+geprüften `dist/`-Artefakts über GitHub Pages oder durch einen gezielten Revert
+auf `main`, der den Workflow erneut ausführt. Der Cloudflare Worker wird
+separat verwaltet; ein Frontend-Rollback ändert ihn nicht. Worker-Rollbacks
+erfordern eine separate Wrangler-Bereitstellung einer bekannten Version.
+
 ## Audit-Befund
 
 `npm audit --omit=dev` meldet keine Produktionsschwachstellen. Der vollständige

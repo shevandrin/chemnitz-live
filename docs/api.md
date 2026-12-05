@@ -223,8 +223,9 @@ granted CORS access. Deployment is intentionally not automated by this step.
   basis in all situations.
 - Browser CORS behavior must still be tested from the actual GitHub Pages
   origin and local dev; the terminal header probe is not a browser test.
-- The Worker deployment URL, production origin, and local development origin
-  must be configured before release.
+- The production Worker URL and production/local CORS origins are configured
+  in the repository; browser-origin CORS must still be checked against the
+  deployed frontend as part of release verification.
 - The API does not expose station coordinates, so nearby results cannot be
   ranked by distance.
 - The meaning and reliability of `actualDeparture` when
