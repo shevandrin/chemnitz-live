@@ -413,6 +413,10 @@ function App() {
     setFavorites((current) => removeFavorite(current, stationId))
   }, [])
 
+  const closeStationPicker = useCallback(() => {
+    setPickerOpen(false)
+  }, [])
+
   const changeMode = useCallback((nextMode: MonitorMode) => {
     if (nextMode !== mode) {
       commitDepartureGroups([])
@@ -461,7 +465,8 @@ function App() {
         </nav>
 
         {mode === 'nearby' ? (
-          <section className="mode-panel" aria-label="In meiner Nähe">
+          <section className="mode-panel" aria-labelledby="nearby-heading">
+            <h2 id="nearby-heading" className="sr-only">In meiner Nähe</h2>
             <div className="nearby-content">
               {nearbyState === 'loading-location' && <p role="status">Standort wird ermittelt …</p>}
               {nearbyState === 'loading-stations' && <p role="status">Haltestellen werden gesucht …</p>}
@@ -483,7 +488,8 @@ function App() {
             )}
           </section>
         ) : (
-          <section className="mode-panel" aria-label="Favoriten">
+          <section className="mode-panel" aria-labelledby="favorites-heading">
+            <h2 id="favorites-heading" className="sr-only">Favoriten</h2>
             {favorites.length === 0 ? (
               <div className="empty-mode-state">
                 <p className="placeholder-message">Keine Favoriten gespeichert</p>
@@ -501,7 +507,16 @@ function App() {
           </section>
         )}
 
-        {pickerOpen && <StationPicker client={cvagClient} favoriteIds={favoriteIds} onAdd={addStationToFavorites} onClose={() => setPickerOpen(false)} />}
+        {pickerOpen && (
+          <div className="station-picker-backdrop">
+            <StationPicker
+              client={cvagClient}
+              favoriteIds={favoriteIds}
+              onAdd={addStationToFavorites}
+              onClose={closeStationPicker}
+            />
+          </div>
+        )}
       </main>
     </div>
   )

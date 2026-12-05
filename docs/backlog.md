@@ -41,7 +41,7 @@ follow-up work after that plan.
   - A focused regression test covers the previously failing interaction.
 - Technical dependencies: Existing `StationPicker`, storage adapter, and
   favorite-mode loading; no new dependency.
-- Status: Ready
+- Status: Implementation complete — manual verification pending
 
 ### CL-101 — Replace transport icons with letter indicators
 
