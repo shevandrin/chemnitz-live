@@ -74,6 +74,106 @@ describe('departure horizon presentation', () => {
     expect(markup).toContain('50')
   })
 
+  it('keeps the existing flat display when visible departures have no platforms', () => {
+    const now = Date.UTC(2026, 0, 15, 11, 0)
+    const markup = renderToStaticMarkup(
+      <DepartureGroups
+        groups={[group('success', now, [
+          {
+            id: 'flat',
+            stationId: station.id,
+            line: '5',
+            transportMode: 'tram',
+            destination: 'Gablenz',
+            platform: null,
+            timing: { kind: 'realtime', departureAt: now + 5 * 60_000 },
+          },
+          {
+            id: 'whitespace-platform',
+            stationId: station.id,
+            line: '9',
+            transportMode: 'tram',
+            destination: 'Bernsdorf',
+            platform: '  ',
+            timing: { kind: 'realtime', departureAt: now + 6 * 60_000 },
+          },
+        ])]}
+        state="ready"
+        referenceNowMs={now}
+        departureHorizonMinutes={30}
+        expandedStationIds={new Set()}
+        favoriteIds={new Set()}
+        onToggleFavorite={vi.fn()}
+        onToggleExpansion={vi.fn()}
+      />,
+    )
+
+    expect(markup).not.toContain('Steig ')
+    expect(markup).not.toContain('Bahnsteig')
+    expect(markup).toContain('Gablenz')
+  })
+
+  it('renders platform groups after visible filtering and removes row platform labels', () => {
+    const now = Date.UTC(2026, 0, 15, 11, 0)
+    const markup = renderToStaticMarkup(
+      <DepartureGroups
+        groups={[group('success', now, [
+          {
+            id: 'platform-11',
+            stationId: station.id,
+            line: '5',
+            transportMode: 'tram',
+            destination: 'Zentralhaltestelle',
+            platform: '11',
+            timing: { kind: 'realtime', departureAt: now + 4 * 60_000 },
+          },
+          {
+            id: 'platform-1',
+            stationId: station.id,
+            line: 'C13',
+            transportMode: 'citybahn',
+            destination: 'Hauptbahnhof',
+            platform: '1',
+            timing: { kind: 'scheduled', departureAt: now + 3 * 60_000 },
+          },
+          {
+            id: 'unknown',
+            stationId: station.id,
+            line: 'N14',
+            transportMode: 'unknown',
+            destination: 'Bernsdorf',
+            platform: null,
+            timing: { kind: 'realtime', departureAt: now + 2 * 60_000 },
+          },
+          {
+            id: 'outside-horizon',
+            stationId: station.id,
+            line: '9',
+            transportMode: 'tram',
+            destination: 'Excluded',
+            platform: '2',
+            timing: { kind: 'realtime', departureAt: now + 61 * 60_000 },
+          },
+        ])]}
+        state="ready"
+        referenceNowMs={now}
+        departureHorizonMinutes={30}
+        expandedStationIds={new Set()}
+        favoriteIds={new Set()}
+        onToggleFavorite={vi.fn()}
+        onToggleExpansion={vi.fn()}
+      />,
+    )
+
+    expect(markup.indexOf('Steig 1')).toBeLessThan(markup.indexOf('Steig 11'))
+    expect(markup.indexOf('Steig 11')).toBeLessThan(markup.indexOf('Ohne Steigangabe'))
+    expect(markup).not.toContain('Steig 2')
+    expect(markup).not.toContain('Bahnsteig 11')
+    expect(markup).not.toContain('Excluded')
+    expect(markup).toContain('C13')
+    expect(markup).toContain('Planzeit – nicht bestätigt')
+  })
+
   it('shows expansion and collapse controls with station-specific accessible names', () => {
     const now = Date.UTC(2026, 0, 15, 11, 0)
     const retainedDepartures = [

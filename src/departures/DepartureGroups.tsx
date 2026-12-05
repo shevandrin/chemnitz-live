@@ -12,6 +12,7 @@ import {
   hasAdditionalDepartures,
 } from './expansion'
 import type { DepartureStationGroup } from './loader'
+import { groupDeparturesByPlatform } from './platformGrouping'
 import { getTransportIndicator } from './transport'
 
 export type DepartureViewState = 'idle' | 'loading' | 'ready' | 'error'
@@ -31,10 +32,12 @@ function DepartureRow({
   departure,
   clockOffsetMs,
   referenceNowMs,
+  showPlatform,
 }: {
   departure: DepartureStationGroup['departures'][number]
   clockOffsetMs: number
   referenceNowMs: number
+  showPlatform: boolean
 }) {
   const departureAt = departure.timing.departureAt
   const remaining = formatRemainingTime(departureAt, referenceNowMs + clockOffsetMs)
@@ -48,6 +51,7 @@ function DepartureRow({
   const isRealtime = departure.timing.kind === 'realtime'
   const timingLabel = isRealtime ? 'Echtzeit bestätigt' : 'Planzeit – nicht bestätigt'
   const transportIndicator = getTransportIndicator(departure.transportMode)
+  const platform = departure.platform?.trim()
 
   return (
     <li className="departure-row">
@@ -69,7 +73,9 @@ function DepartureRow({
           >
             {isRealtime ? '●' : '◌'}
           </span>
-          {departure.platform !== null && <span>Bahnsteig {departure.platform}</span>}
+          {showPlatform && platform && (
+            <span>Bahnsteig {platform}</span>
+          )}
         </span>
       </span>
       <span className="departure-time">
@@ -126,6 +132,7 @@ export function DepartureGroups({
             effectiveHorizon,
           ),
         )
+        const platformGrouping = groupDeparturesByPlatform(visibleDepartures)
 
         return (
           <section className="station-card" key={group.station.id}>
@@ -171,16 +178,49 @@ export function DepartureGroups({
                   <span>Richtung</span>
                   <span>Abfahrt</span>
                 </div>
-                <ul className="departure-list">
-                  {visibleDepartures.map((departure) => (
-                    <DepartureRow
-                      key={departure.id}
-                      departure={departure}
-                      clockOffsetMs={group.clockOffsetMs ?? 0}
-                      referenceNowMs={referenceNowMs}
-                    />
-                  ))}
-                </ul>
+                {platformGrouping.grouped ? (
+                  <div className="platform-groups">
+                    {platformGrouping.groups.map((platformGroup, index) => {
+                      const heading = platformGroup.platform === null
+                        ? 'Ohne Steigangabe'
+                        : `Steig ${platformGroup.platform}`
+                      const headingId = `${group.station.id}-platform-${index}`
+
+                      return (
+                        <section
+                          className="platform-group"
+                          key={platformGroup.platform ?? 'unknown'}
+                          aria-labelledby={headingId}
+                        >
+                          <h4 id={headingId}>{heading}</h4>
+                          <ul className="departure-list">
+                            {platformGroup.departures.map((departure) => (
+                              <DepartureRow
+                                key={departure.id}
+                                departure={departure}
+                                clockOffsetMs={group.clockOffsetMs ?? 0}
+                                referenceNowMs={referenceNowMs}
+                                showPlatform={false}
+                              />
+                            ))}
+                          </ul>
+                        </section>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <ul className="departure-list">
+                    {platformGrouping.groups[0].departures.map((departure) => (
+                      <DepartureRow
+                        key={departure.id}
+                        departure={departure}
+                        clockOffsetMs={group.clockOffsetMs ?? 0}
+                        referenceNowMs={referenceNowMs}
+                        showPlatform
+                      />
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
             {(canExpand || isExpanded) && (

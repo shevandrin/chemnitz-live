@@ -80,9 +80,9 @@ or **Install** from the browser menu.
 ## Release and rollback
 
 The v1.0.0 release checklist is complete and the release is published at
-<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>. The version
-of the current application is now `1.1.0` in `package.json` and
-`package-lock.json`; the v1.0.0 references above remain historical.
+<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>. The current
+application version is now `1.1.1` in `package.json` and `package-lock.json`;
+the v1.0.0 and v1.1.0 release references remain historical.
 
 The v1.1.0 Personalization implementation was published on 2026-12-05. Its
 production build continues to use
@@ -90,6 +90,9 @@ production build continues to use
 deployment was required for this frontend-only release.
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
+
+The v1.1.1 Platform Grouping implementation is ready for release. It changes
+only frontend presentation and requires no Worker redeployment.
 
 Existing `chemnitz-live:favorites:v1` and `chemnitz-live:mode:v1` localStorage
 keys remain unchanged. Missing personalization settings use the documented

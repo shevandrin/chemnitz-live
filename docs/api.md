@@ -59,6 +59,16 @@ The initial parser should tolerate nullable `platform` and preserve unknown
 service types as displayable values. Invalid or incomplete records should be
 rejected with a useful diagnostic rather than crashing the UI.
 
+The normalized `platform` value is preserved for presentation grouping. The
+value is trimmed when used as a group identifier, while unfamiliar non-empty
+identifiers remain valid. Platform grouping is applied only to the current
+already-filtered departure list; missing platform data is not inferred from
+lines, destinations, or static station mappings.
+
+Platform availability is incomplete and station-dependent. Observed responses
+show substantial variation between stations, so the absence of a platform
+must not be interpreted as evidence that no platform exists.
+
 ## Investigation results (2026-12-04)
 
 The endpoints were queried directly over HTTPS from the development

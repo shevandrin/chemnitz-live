@@ -101,6 +101,13 @@ is keyed by station ID and remains ephemeral. It survives refreshes, countdown
 updates, station-object replacement, ordering changes, and global horizon
 changes, but resets when the monitor mode or actual station membership changes.
 
+Platform grouping is a presentation-only transformation of the already
+filtered visible departures. When at least one visible departure has a
+normalized platform value, the UI groups departures by that value and places
+missing-platform departures last. When all visible values are missing, the
+existing flat chronological list is preserved. Grouping does not mutate
+retained data or trigger API requests.
+
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back
 safely. Restoring `favorites` mode must not trigger geolocation.
