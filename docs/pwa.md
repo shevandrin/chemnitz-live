@@ -14,8 +14,8 @@ konfiguriert.
 ## Manifest und Icons
 
 Das Manifest wird mit `vite-plugin-pwa` erzeugt. Es verwendet den Namen
-`Chemnitz Live`, die Sprache `de`, den Standalone-Modus und ein neutrales,
-provisorisches ÖPNV-Motiv. Die verwendeten PNG-Dateien sind:
+`Chemnitz Live`, die Sprache `de`, den Standalone-Modus und das freigegebene
+amberfarbene Dot-Matrix-Tram-Motiv. Die verwendeten PNG-Dateien sind:
 
 - `public/favicon.png` — 32 × 32 Pixel
 - `public/icons/apple-touch-icon.png` — 180 × 180 Pixel
@@ -46,6 +46,9 @@ den Nutzer erfolgen.
 
 Die App kann nach einem erfolgreichen Online-Aufruf offline geöffnet werden.
 Favoriten und der zuletzt gewählte Modus kommen weiterhin aus `localStorage`.
+Der Service Worker löscht diese lokalen Präferenzen bei Updates nicht; die
+Anwendung verwendet weiterhin versionierte Schlüssel und validiert die Werte
+beim Lesen.
 Live-Abfahrten werden offline nicht als aktuell ausgegeben; bestehende
 Netzwerk- und Fehlerzustände bleiben maßgeblich.
 

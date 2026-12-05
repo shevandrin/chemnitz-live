@@ -105,7 +105,8 @@ application must not invent scheduled departure fields or timestamps.
   `VITE_API_BASE_URL`.
 - German UI.
 - Mobile-first layout and touch-friendly controls.
-- No final visual design is required before implementation begins.
+- The current released interface uses the approved permanent dark LED
+  departure-board design; future work must preserve its minimal presentation.
 
 ## Non-functional acceptance criteria
 
@@ -116,8 +117,8 @@ application must not invent scheduled departure fields or timestamps.
   request.
 - Production assets can be served from a GitHub Pages project subpath.
 - The app can be installed where the browser supports PWA installation.
-- The first implementation uses a minimal, functional, accessible interface;
-  final graphical design decisions remain outside this phase.
+- The released interface uses a permanent dark, accessible LED departure-board
+  presentation while keeping domain behavior independent from visual styling.
 
 ## Out of scope
 

@@ -1,0 +1,49 @@
+# Chemnitz Live Roadmap
+
+This roadmap starts after the initial implementation recorded in
+[`docs/implementation-plan.md`](./implementation-plan.md). It describes
+planned product direction, not completed functionality. Every item remains
+subject to the free-tier, privacy, and API constraints in
+[`docs/backlog.md`](./backlog.md).
+
+## v1.0.0 — Stable Release
+
+- Fix the non-functional Add Favorite (+) button.
+- Replace transport icons with consistent monochrome letter indicators:
+  `B` (Bus), `T` (Tram), `C` (City-Bahn), and `V` (unknown transport type).
+- Complete manual release verification.
+- Publish the first stable release.
+
+## v1.1.0 — Personalization
+
+- Make the nearby station search area configurable.
+- Make the departure time horizon configurable.
+- Add a compact, collapsible settings panel accessible with one tap.
+- Persist the new user preferences in `localStorage`.
+- Allow users to expand the departure horizon for an individual station by
+  30 minutes.
+
+## v1.2.0 — Multimodal Transport
+
+- Research available railway departure APIs.
+- Evaluate free access, usage conditions, and rate limits.
+- Support multiple transport data providers.
+- Integrate railway departures.
+- Investigate station matching and merging.
+
+## Future Backlog
+
+- Direction filters.
+- Accurate distance calculation and sorting.
+- iPhone widget feasibility.
+- Live vehicle positions.
+
+## Planning rules
+
+- Keep the minimal LED interface and German interaction model.
+- Prefer small, independently testable changes and platform APIs.
+- Preserve the current API validation, cancellation, refresh, and PWA
+  boundaries.
+- Keep frontend hosting, API proxying, and storage within free service tiers.
+- Do not infer transport classifications or API capabilities from display
+  names; verify them against actual response data first.

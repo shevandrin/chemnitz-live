@@ -1,0 +1,311 @@
+# Chemnitz Live Backlog
+
+Status values are `Ready`, `Planned`, `Blocked`, and `Pending verification`.
+The initial implementation history remains in
+[`docs/implementation-plan.md`](./implementation-plan.md); this file tracks
+follow-up work after that plan.
+
+## Cross-cutting constraints
+
+- CVAG currently does not provide station coordinates. The application must
+  not calculate or display fictional distances or distance-based ordering.
+- The available CVAG departure horizon must be verified before implementing
+  longer time ranges. Do not assume that requesting a longer range is
+  supported by the API.
+- Transport type classification must be based on verified API responses. The
+  `B`, `T`, `C`, and `V` indicators must not be assigned from unsupported
+  assumptions about line names.
+- CVAG usage conditions and rate limits remain unconfirmed. Keep requests
+  conservative and document any new provider evidence before increasing the
+  request budget.
+- Preserve the minimal LED interface; avoid decorative or settings-heavy UI
+  that obscures the next departures.
+- Maintain free infrastructure: GitHub Pages, the existing Cloudflare Worker,
+  browser `localStorage`, and other free-tier-compatible services only.
+
+## v1.0.0 — Stable Release
+
+### CL-100 — Repair Add Favorite action
+
+- Category: Bug fix / Favorites
+- Description: Investigate and fix the non-functional `+` Add Favorite action
+  in the favorites flow. Preserve station IDs, display names, duplicate
+  prevention, and localStorage validation.
+- Priority: Critical
+- Target version: v1.0.0
+- Acceptance criteria:
+  - The `+` control opens the station picker and is keyboard/touch usable.
+  - Selecting a station adds it exactly once to favorites.
+  - The favorite is persisted with `id` and `displayName`.
+  - Existing nearby star toggles and removal behavior still work.
+  - A focused regression test covers the previously failing interaction.
+- Technical dependencies: Existing `StationPicker`, storage adapter, and
+  favorite-mode loading; no new dependency.
+- Status: Ready
+
+### CL-101 — Replace transport icons with letter indicators
+
+- Category: Accessibility / UI consistency
+- Description: Replace platform-dependent transport emoji with monochrome
+  letter indicators: `B` for Bus, `T` for Tram, `C` for City-Bahn, and `V`
+  for unknown transport type. Keep accessible text alternatives.
+- Priority: High
+- Target version: v1.0.0
+- Acceptance criteria:
+  - Indicators render consistently on iOS, Android, and desktop browsers.
+  - Classification is based only on verified CVAG `serviceType` values.
+  - Unknown values render as `V` and remain explicitly labeled.
+  - Confirmed real-time and unconfirmed scheduled timing remain distinct.
+  - Existing departure and accessibility tests are updated.
+- Technical dependencies: CVAG response mapping and `DepartureRow` rendering;
+  current API evidence must be reviewed before adding City-Bahn mapping.
+- Status: Ready
+
+### CL-102 — Complete manual release verification
+
+- Category: Release / Quality
+- Description: Execute the mobile, desktop, PWA, accessibility, offline,
+  lifecycle, CORS, and production smoke checks in the release checklist.
+- Priority: High
+- Target version: v1.0.0
+- Acceptance criteria:
+  - Checks at 320, 375, 390, and 430 CSS pixels pass without horizontal
+    overflow.
+  - iPhone installation, VoiceOver, focus, stale-data, and offline behavior
+    are recorded.
+  - Production frontend and Worker CORS behavior are verified.
+  - Any remaining limitation is documented before release approval.
+- Technical dependencies: Deployed GitHub Pages frontend, deployed Worker,
+  iPhone/Safari, desktop browser, and `docs/release-checklist.md`.
+- Status: Pending verification
+
+### CL-103 — Publish first stable release
+
+- Category: Release management
+- Description: Create the first stable v1.0.0 release after CL-100 through
+  CL-102 are complete and explicitly approved.
+- Priority: High
+- Target version: v1.0.0
+- Acceptance criteria:
+  - The release checklist is complete and the CI workflow is green on `main`.
+  - `package.json` and `package-lock.json` report `1.0.0`.
+  - A Git tag and GitHub Release are created only after user approval.
+  - The deployed frontend and API proxy URLs are recorded in the release
+    notes.
+- Technical dependencies: CL-100, CL-101, CL-102, GitHub Pages, Cloudflare
+  Worker, and release approval.
+- Status: Blocked
+
+## v1.1.0 — Personalization
+
+### CL-110 — Configurable nearby search area
+
+- Category: Personalization / Nearby search
+- Description: Allow users to choose the nearby search distance while keeping
+  bounded, validated bounding boxes.
+- Priority: Medium
+- Target version: v1.1.0
+- Acceptance criteria:
+  - The default remains 300 m with supported expansion through 500 and 1000 m.
+  - User-selected values are validated and do not exceed Worker limits.
+  - No station coordinates or fictional distances are displayed.
+  - Preference restoration does not request geolocation unnecessarily.
+- Technical dependencies: Bounding-box utilities, Worker maximum extent,
+  localStorage preference schema, and manual API verification.
+- Status: Planned
+
+### CL-111 — Configurable departure horizon
+
+- Category: Personalization / Departure display
+- Description: Let users choose the departure horizon after verifying that the
+  CVAG endpoint and Worker support longer ranges.
+- Priority: Medium
+- Target version: v1.1.0
+- Acceptance criteria:
+  - The supported horizon is established from verified API behavior.
+  - The client never claims a longer range than the API can provide.
+  - Filtering, sorting, countdowns, and stale-data handling remain correct.
+  - The default 30-minute horizon remains available.
+- Technical dependencies: CVAG investigation, Worker validation, domain time
+  utilities, and request-budget review.
+- Status: Blocked
+
+### CL-112 — Compact settings panel
+
+- Category: UI / Accessibility
+- Description: Add a one-tap, compact collapsible settings panel for the
+  supported personalization controls.
+- Priority: Medium
+- Target version: v1.1.0
+- Acceptance criteria:
+  - The panel preserves the minimal LED interface and does not obscure
+    departures.
+  - It is keyboard and screen-reader accessible with a clear expanded state.
+  - Controls have German labels, visible focus, and at least 44px targets.
+  - Opening settings does not trigger API requests by itself.
+- Technical dependencies: CL-110, CL-111, existing mode UI, and accessibility
+  patterns.
+- Status: Planned
+
+### CL-113 — Persist personalization preferences
+
+- Category: Persistence
+- Description: Extend the versioned localStorage adapter for validated search
+  area and horizon preferences.
+- Priority: Medium
+- Target version: v1.1.0
+- Acceptance criteria:
+  - Valid preferences survive reload and PWA updates.
+  - Missing, malformed, or unavailable storage falls back safely.
+  - No coordinates, API responses, or sensitive data are persisted.
+  - Schema migration remains backward compatible with favorites and mode.
+- Technical dependencies: Existing storage adapter, CL-110, CL-111, and
+  migration tests.
+- Status: Planned
+
+### CL-114 — Per-station horizon expansion
+
+- Category: Departure display / Personalization
+- Description: Allow an individual station to expand its display horizon by
+  30 minutes without changing the global default.
+- Priority: Medium
+- Target version: v1.1.0
+- Acceptance criteria:
+  - The action is available per station and has an accessible state.
+  - Only supported API data is displayed; no fabricated departures appear.
+  - Request budget and refresh behavior remain bounded.
+  - Expansion can be reset and does not affect other stations.
+- Technical dependencies: CL-111, station-group state, API horizon evidence,
+  and refresh budget review.
+- Status: Blocked
+
+## v1.2.0 — Multimodal Transport
+
+### CL-120 — Research railway departure APIs
+
+- Category: Research / Multimodal transport
+- Description: Identify railway departure APIs suitable for Chemnitz and
+  document their coverage, data fields, licensing, and reliability.
+- Priority: Medium
+- Target version: v1.2.0
+- Acceptance criteria:
+  - At least the relevant free or free-tier providers are compared.
+  - Official terms, rate limits, authentication, and CORS behavior are cited.
+  - No provider is integrated before the evidence is reviewed.
+- Technical dependencies: External provider documentation and legal/usage
+  review.
+- Status: Planned
+
+### CL-121 — Evaluate provider cost and usage conditions
+
+- Category: Research / Infrastructure
+- Description: Confirm that candidate railway providers fit the free-tier,
+  privacy, request-budget, and maintenance constraints.
+- Priority: High
+- Target version: v1.2.0
+- Acceptance criteria:
+  - Costs, quotas, rate limits, and attribution requirements are documented.
+  - A provider decision includes a fallback or explicit no-go outcome.
+  - No paid infrastructure is introduced without a scope change.
+- Technical dependencies: CL-120 and current CVAG risk documentation.
+- Status: Planned
+
+### CL-122 — Add provider abstraction
+
+- Category: Architecture / Multimodal transport
+- Description: Add a small provider boundary that can combine validated CVAG
+  and railway departures without exposing raw provider responses to the UI.
+- Priority: Medium
+- Target version: v1.2.0
+- Acceptance criteria:
+  - Existing CVAG behavior and request budget do not regress.
+  - Each provider has independent validation, errors, and cancellation.
+  - The architecture remains dependency-light and testable.
+- Technical dependencies: CL-120, CL-121, verified provider contracts, and
+  domain model review.
+- Status: Planned
+
+### CL-123 — Integrate railway departures
+
+- Category: Multimodal transport
+- Description: Display validated railway departures alongside relevant CVAG
+  departures.
+- Priority: Medium
+- Target version: v1.2.0
+- Acceptance criteria:
+  - Railway departures identify their provider and transport type.
+  - Partial railway-provider failures do not hide CVAG departures.
+  - Timing, stale-data, and accessibility rules match the existing monitor.
+  - Provider usage remains within documented free-tier limits.
+- Technical dependencies: CL-122, verified railway API, station matching,
+  and manual production verification.
+- Status: Planned
+
+### CL-124 — Investigate station matching and merging
+
+- Category: Data quality / Multimodal transport
+- Description: Determine how CVAG stations and railway stations can be
+  matched without coordinates or an authoritative shared identifier.
+- Priority: High
+- Target version: v1.2.0
+- Acceptance criteria:
+  - Matching confidence and unresolved cases are documented.
+  - No station groups are merged on ambiguous names alone.
+  - Users can understand provider and station identity in the UI.
+- Technical dependencies: CL-120, provider station data, and the known CVAG
+  lack of coordinates.
+- Status: Blocked
+
+## Future backlog
+
+### CL-200 — Direction filters
+
+- Category: Filtering
+- Description: Let users filter departures by destination direction.
+- Priority: Low
+- Target version: Future
+- Acceptance criteria: Direction data is verified, filtering is reversible and
+  accessible, and unfiltered behavior remains the default.
+- Technical dependencies: Verified API direction semantics and UI design that
+  preserves the minimal LED interface.
+- Status: Planned
+
+### CL-201 — Accurate distance calculation and sorting
+
+- Category: Nearby search / Data quality
+- Description: Add distance-aware ordering only if reliable station
+  coordinates become available.
+- Priority: Low
+- Target version: Future
+- Acceptance criteria: Coordinates come from a verified source, distance is
+  calculated transparently, and missing coordinates never produce fictional
+  values.
+- Technical dependencies: CVAG or another authoritative coordinate source;
+  currently blocked because CVAG provides no station coordinates.
+- Status: Blocked
+
+### CL-202 — Investigate iPhone widget feasibility
+
+- Category: Platform research
+- Description: Evaluate whether a widget can be supported without paid
+  infrastructure, authentication, or an inappropriate persistent backend.
+- Priority: Low
+- Target version: Future
+- Acceptance criteria: A feasibility report covers platform APIs, refresh
+  limits, privacy, hosting, and maintenance cost before implementation.
+- Technical dependencies: iOS platform research and current free-infrastructure
+  constraint.
+- Status: Planned
+
+### CL-203 — Live vehicle positions
+
+- Category: Real-time transport
+- Description: Investigate and, only if supported by a verified provider,
+  display live vehicle positions.
+- Priority: Low
+- Target version: Future
+- Acceptance criteria: Vehicle data source, update rate, usage conditions,
+  privacy impact, and UI scope are approved before implementation.
+- Technical dependencies: Verified CVAG/provider vehicle-position API and
+  request-budget review.
+- Status: Blocked

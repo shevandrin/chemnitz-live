@@ -34,6 +34,11 @@ When a test runner is introduced, run the focused tests for the changed module
 as well as the full project checks. For UI or PWA changes, manually verify a
 narrow mobile viewport and a production preview build.
 
+For release preparation, also run `npm audit` and `npm audit --omit=dev`,
+record unresolved external API risks, and complete the manual checks in
+`docs/release-checklist.md`. Do not create a tag or publish a release without
+explicit user approval.
+
 ## Architecture boundaries
 
 - UI components render state and emit user actions.
@@ -53,4 +58,7 @@ narrow mobile viewport and a production preview build.
 
 See [`docs/architecture.md`](docs/architecture.md) and
 [`docs/implementation-plan.md`](docs/implementation-plan.md) before adding a
-new module or dependency.
+new module or dependency. Use [`docs/roadmap.md`](docs/roadmap.md) for
+version targets and [`docs/backlog.md`](docs/backlog.md) for scoped follow-up
+work. Keep [`docs/implementation-plan.md`](docs/implementation-plan.md) as the
+historical record of the initial implementation.

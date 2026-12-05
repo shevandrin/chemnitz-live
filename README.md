@@ -4,17 +4,28 @@ Chemnitz Live is a lightweight, mobile-first PWA for checking real-time public
 transport departures in Chemnitz. It is a personal departure monitor, not a
 journey planner: open it, see useful departures, and close it.
 
-The initial frontend will be hosted on GitHub Pages. If direct browser access
+The frontend is hosted on GitHub Pages. If direct browser access
 to CVAG is blocked by CORS, a separately deployed Cloudflare Worker with its
 own HTTPS URL will proxy only the required read-only requests. The frontend
 selects that URL through `VITE_API_BASE_URL`.
 
 ## Current status
 
-The repository contains the React application shell, CVAG transport boundary,
-nearby and favorites flows, refresh lifecycle, and installable PWA metadata.
+The v1.0.0 release candidate is prepared; stable publication remains pending
+the remaining release checklist and the known Add Favorite fix. The repository
+contains the React
+application, CVAG transport boundary, nearby and favorites flows, refresh
+lifecycle, accessible LED departure-board UI, and installable PWA metadata.
 The product requirements, technical investigation, architecture, and
 incremental delivery plan are in the [`docs/`](docs/) directory.
+
+Production frontend: <https://shevandrin.github.io/chemnitz-live/>
+
+Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
+
+The frontend is a static GitHub Pages application. The Worker is deployed
+separately and remains a narrow, read-only proxy for the two required CVAG
+endpoint families.
 
 ## Development
 
@@ -29,6 +40,13 @@ Available checks:
 npm run lint
 npm run build
 npm run test
+```
+
+For a production-like local build, set the public API configuration explicitly:
+
+```bash
+VITE_API_BASE_URL=https://chemnitz-live-api.shevandrin.workers.dev \
+VITE_BASE_PATH=/chemnitz-live/ npm run build
 ```
 
 Worker development commands:
@@ -46,6 +64,10 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
+- [`CHANGELOG.md`](CHANGELOG.md) — proposed release history
+- [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
+- [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
+- [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog
 - [`.env.example`](.env.example) — frontend API base URL example
 
 ## Project conventions
