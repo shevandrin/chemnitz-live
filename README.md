@@ -24,7 +24,11 @@ Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-The next development milestone is v1.1.0 — Personalization.
+The v1.1.0 personalization implementation is complete and release preparation
+is the next step. It provides configurable nearby search, configurable
+departure horizons, persisted settings, and request-free per-station horizon
+expansion. CVAG availability limitations remain documented in
+[`docs/api.md`](docs/api.md).
 
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG
@@ -67,7 +71,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and release history
+- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and the prepared v1.1.0 entry
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog

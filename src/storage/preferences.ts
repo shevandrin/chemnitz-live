@@ -1,7 +1,34 @@
-import type { FavoriteStation, MonitorMode } from '../domain/models'
+import type {
+  AppSettings,
+  FavoriteStation,
+  MonitorMode,
+  NearbySearchMode,
+} from '../domain/models'
 
 const FAVORITES_KEY = 'chemnitz-live:favorites:v1'
 const MODE_KEY = 'chemnitz-live:mode:v1'
+const SETTINGS_KEY = 'chemnitz-live:settings:v1'
+
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  nearbySearchMode: 'automatic',
+  nearbyRadiusMeters: 300,
+  departureHorizonMinutes: 30,
+}
+
+export const ALLOWED_NEARBY_RADIUS_METERS = [
+  100,
+  200,
+  300,
+  400,
+  500,
+  600,
+  700,
+  800,
+  900,
+  1000,
+] as const
+
+export const ALLOWED_DEPARTURE_HORIZON_MINUTES = [15, 30, 45, 60] as const
 
 export interface StorageLike {
   getItem(key: string): string | null
@@ -11,6 +38,11 @@ export interface StorageLike {
 interface StoredFavorites {
   version: 1
   favorites: unknown
+}
+
+interface StoredAppSettings {
+  version: 1
+  settings: unknown
 }
 
 function getStorage(): StorageLike | undefined {
@@ -55,6 +87,47 @@ function normalizeFavorites(value: unknown): FavoriteStation[] {
     seen.add(favorite.id)
     return true
   })
+}
+
+function isNearbySearchMode(value: unknown): value is NearbySearchMode {
+  return value === 'automatic' || value === 'manual'
+}
+
+function isAllowedNearbyRadius(value: unknown): value is AppSettings['nearbyRadiusMeters'] {
+  return (
+    typeof value === 'number' &&
+    ALLOWED_NEARBY_RADIUS_METERS.includes(value as (typeof ALLOWED_NEARBY_RADIUS_METERS)[number])
+  )
+}
+
+function isAllowedDepartureHorizon(
+  value: unknown,
+): value is AppSettings['departureHorizonMinutes'] {
+  return (
+    typeof value === 'number' &&
+    ALLOWED_DEPARTURE_HORIZON_MINUTES.includes(
+      value as (typeof ALLOWED_DEPARTURE_HORIZON_MINUTES)[number],
+    )
+  )
+}
+
+function normalizeAppSettings(value: unknown): AppSettings {
+  if (typeof value !== 'object' || value === null) {
+    return { ...DEFAULT_APP_SETTINGS }
+  }
+
+  const raw = value as Record<string, unknown>
+  return {
+    nearbySearchMode: isNearbySearchMode(raw.nearbySearchMode)
+      ? raw.nearbySearchMode
+      : DEFAULT_APP_SETTINGS.nearbySearchMode,
+    nearbyRadiusMeters: isAllowedNearbyRadius(raw.nearbyRadiusMeters)
+      ? raw.nearbyRadiusMeters
+      : DEFAULT_APP_SETTINGS.nearbyRadiusMeters,
+    departureHorizonMinutes: isAllowedDepartureHorizon(raw.departureHorizonMinutes)
+      ? raw.departureHorizonMinutes
+      : DEFAULT_APP_SETTINGS.departureHorizonMinutes,
+  }
 }
 
 export function readFavorites(storage: StorageLike | undefined = getStorage()): FavoriteStation[] {
@@ -130,4 +203,57 @@ export function writeMonitorMode(
   } catch {
     // Local preferences are optional and must never block the application.
   }
+}
+
+export function readAppSettings(storage: StorageLike | undefined = getStorage()): AppSettings {
+  if (storage === undefined) {
+    return { ...DEFAULT_APP_SETTINGS }
+  }
+
+  try {
+    const raw = storage.getItem(SETTINGS_KEY)
+    if (raw === null) {
+      return { ...DEFAULT_APP_SETTINGS }
+    }
+
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      (parsed as Partial<StoredAppSettings>).version !== 1
+    ) {
+      return { ...DEFAULT_APP_SETTINGS }
+    }
+
+    return normalizeAppSettings((parsed as Partial<StoredAppSettings>).settings)
+  } catch {
+    return { ...DEFAULT_APP_SETTINGS }
+  }
+}
+
+export function writeAppSettings(
+  settings: AppSettings,
+  storage: StorageLike | undefined = getStorage(),
+): void {
+  if (storage === undefined) {
+    return
+  }
+
+  try {
+    const value: StoredAppSettings = {
+      version: 1,
+      settings: normalizeAppSettings(settings),
+    }
+    storage.setItem(SETTINGS_KEY, JSON.stringify(value))
+  } catch {
+    // Local preferences are optional and must never block the application.
+  }
+}
+
+export function resetAppSettings(
+  storage: StorageLike | undefined = getStorage(),
+): AppSettings {
+  const defaults = { ...DEFAULT_APP_SETTINGS }
+  writeAppSettings(defaults, storage)
+  return defaults
 }

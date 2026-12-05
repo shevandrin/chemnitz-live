@@ -16,7 +16,7 @@ React UI
   -> API client (fetch + validation + configured base URL)
   -> CVAG or separately deployed Worker HTTPS URL
 
-React UI <-> localStorage adapter (favorites and last mode only)
+React UI <-> localStorage adapter (favorites, last mode, and validated settings)
 ```
 
 ### API client
@@ -41,24 +41,65 @@ module should:
 
 The location adapter wraps `navigator.geolocation`. A pure bounding-box helper
 converts radius-in-metres to latitude/longitude deltas using the latitude
-dependent longitude scale. Search attempts are `[300, 500, 1000]` metres. The
-UI receives permission denied, unavailable, and timeout as distinct enough
-states to offer a favorites fallback.
+dependent longitude scale. Automatic nearby search keeps the existing
+`[300, 500, 1000]` metre attempts. Manual mode uses one validated 100–1000
+metre radius without expansion. The UI receives permission denied,
+unavailable, and timeout as distinct enough states to offer a favorites
+fallback.
 
 ### Persistence
 
-A versioned localStorage adapter stores only:
+A versioned localStorage adapter stores only non-sensitive preferences. The
+existing favorites and monitor-mode keys remain backward compatible. A
+separate versioned settings key stores:
 
 ```ts
 {
   version: 1,
-  mode: 'nearby' | 'favorites',
+  settings: {
+    nearbySearchMode: 'automatic' | 'manual',
+    nearbyRadiusMeters: number,
+    departureHorizonMinutes: 15 | 30 | 45 | 60
+  }
+}
+```
+
+The settings defaults are automatic nearby search, 300 metres, and a
+30-minute departure horizon. Radius and horizon values are validated
+independently; malformed fields fall back to their own defaults. Coordinates,
+departure data, API responses, and station expansion state are never persisted.
+
+The settings panel is a controlled presentation component. Its expanded state
+is ephemeral, and opening or interacting with it does not own or trigger API
+or geolocation operations. App-level settings changes are persisted through
+the versioned storage adapter. Search mode changes apply immediately; manual
+radius changes are debounced for approximately 400 ms and reuse the latest
+in-memory coordinates when available. Changing only the departure horizon
+re-filters retained data locally and does not trigger a request.
+
+The existing favorites and mode data remain in their existing separate keys:
+
+```ts
+{
+  version: 1,
   favorites: Array<{
     id: string,
     displayName: string
   }>
 }
+
+mode: 'nearby' | 'favorites'
 ```
+
+Departure station groups retain validated, non-persisted departures in memory
+through the maximum effective 90-minute horizon separately from the current
+display list. The application now re-filters retained data locally using the
+selected global horizon in both modes without another API request. Per-station
+expansion adds 30 minutes to the selected horizon, capped at 90 minutes, and
+also re-filters retained data locally without another API request. Expansion
+is keyed by station ID and remains ephemeral. It survives refreshes, countdown
+updates, station-object replacement, ordering changes, and global horizon
+changes, but resets when the monitor mode or actual station membership changes.
 
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back

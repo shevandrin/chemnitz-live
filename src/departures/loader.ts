@@ -2,7 +2,9 @@ import type { CvagClient } from '../api/cvagClient'
 import type { Departure, Station } from '../domain/models'
 import {
   calculateServerClockOffset,
+  MAX_EFFECTIVE_DEPARTURE_WINDOW_MINUTES,
   filterDeparturesWithinNext30Minutes,
+  filterDeparturesWithinMinutes,
   sortDeparturesChronologically,
 } from '../domain/time'
 
@@ -13,6 +15,7 @@ export type DepartureStationStatus = 'success' | 'error'
 export interface DepartureStationGroup {
   station: Station
   departures: Departure[]
+  retainedDepartures: Departure[]
   status: DepartureStationStatus
   error: unknown | null
   clockOffsetMs: number | null
@@ -41,12 +44,18 @@ async function loadStationDepartures(
   const receivedAtMs = Date.now()
   const clockOffsetMs = calculateServerClockOffset(response.now, receivedAtMs)
   const nowMs = Date.now() + clockOffsetMs
+  const retainedDepartures = sortDeparturesChronologically(
+    filterDeparturesWithinMinutes(
+      response.departures,
+      nowMs,
+      MAX_EFFECTIVE_DEPARTURE_WINDOW_MINUTES,
+    ),
+  )
 
   return {
     station,
-    departures: sortDeparturesChronologically(
-      filterDeparturesWithinNext30Minutes(response.departures, nowMs),
-    ),
+    departures: filterDeparturesWithinNext30Minutes(retainedDepartures, nowMs),
+    retainedDepartures,
     status: 'success',
     error: null,
     clockOffsetMs,
@@ -87,6 +96,7 @@ export async function loadDeparturesForStations(
         results[index] = {
           station,
           departures: [],
+          retainedDepartures: [],
           status: 'error',
           error,
           clockOffsetMs: null,

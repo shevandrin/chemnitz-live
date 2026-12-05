@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.1.0] - Prepared for release
+
+### Added
+
+- Configurable nearby station search with automatic 300/500/1000 metre
+  expansion and manual 100–1000 metre radius selection.
+- Configurable departure horizons of 15, 30, 45, and 60 minutes.
+- Compact, collapsible settings panel with German labels and reset controls.
+- Versioned localStorage persistence for validated personalization settings,
+  while preserving existing favorites and application mode data.
+- Independent per-station departure horizon expansion by 30 minutes, capped at
+  a 90-minute effective horizon.
+
+### Improved
+
+- Departure horizons are filtered locally from retained API data without
+  additional requests when settings or station expansion changes.
+- Search-radius changes are debounced and obsolete searches are cancelled or
+  ignored.
+- Refresh, visibility, countdown, cancellation, stale-data, and partial
+  failure behavior remain bounded and lifecycle-aware.
+- Settings and per-station controls include accessible labels, keyboard
+  support, visible focus, and mobile-sized touch targets.
+
+### Limitations
+
+- Configured horizons display only departures returned by CVAG; they do not
+  guarantee complete timetable coverage for the selected period.
+- CVAG usage conditions, rate limits, and long-term availability remain
+  unverified.
+- CVAG provides no station coordinates, so the application does not claim
+  exact distance-based ordering.
+
+### Release status
+
+v1.1.0 is prepared for release but has not been published. The v1.0.0 entry
+below remains the historical stable release record.
+
 ## [1.0.0] - Released
 
 ### Added

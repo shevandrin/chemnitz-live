@@ -1,12 +1,16 @@
 import type { Station } from '../domain/models'
 import {
-  filterDeparturesWithinNext30Minutes,
+  filterDeparturesWithinMinutes,
   formatDepartureTime,
   formatRemainingTime,
   getRemainingMinutes,
   sortDeparturesChronologically,
 } from '../domain/time'
 import { isDepartureGroupStale } from './freshness'
+import {
+  getEffectiveStationHorizonMinutes,
+  hasAdditionalDepartures,
+} from './expansion'
 import type { DepartureStationGroup } from './loader'
 import { getTransportIndicator } from './transport'
 
@@ -16,8 +20,11 @@ interface DepartureGroupsProps {
   groups: readonly DepartureStationGroup[]
   state: DepartureViewState
   referenceNowMs: number
+  departureHorizonMinutes: number
+  expandedStationIds: ReadonlySet<string>
   favoriteIds: ReadonlySet<string>
   onToggleFavorite: (station: Station) => void
+  onToggleExpansion: (stationId: string) => void
 }
 
 function DepartureRow({
@@ -79,8 +86,11 @@ export function DepartureGroups({
   groups,
   state,
   referenceNowMs,
+  departureHorizonMinutes,
+  expandedStationIds,
   favoriteIds,
   onToggleFavorite,
+  onToggleExpansion,
 }: DepartureGroupsProps) {
   if (state === 'loading' && groups.length === 0) {
     return <p role="status">Abfahrten werden geladen …</p>
@@ -99,10 +109,21 @@ export function DepartureGroups({
       {state === 'loading' && <p role="status">Wird aktualisiert …</p>}
       {groups.map((group) => {
         const groupStale = isDepartureGroupStale(group, referenceNowMs)
+        const isExpanded = expandedStationIds.has(group.station.id)
+        const effectiveHorizon = getEffectiveStationHorizonMinutes(
+          departureHorizonMinutes,
+          isExpanded,
+        )
+        const canExpand = hasAdditionalDepartures(
+          group.retainedDepartures,
+          referenceNowMs + (group.clockOffsetMs ?? 0),
+          departureHorizonMinutes,
+        )
         const visibleDepartures = sortDeparturesChronologically(
-          filterDeparturesWithinNext30Minutes(
-            group.departures,
+          filterDeparturesWithinMinutes(
+            group.retainedDepartures,
             referenceNowMs + (group.clockOffsetMs ?? 0),
+            effectiveHorizon,
           ),
         )
 
@@ -120,24 +141,24 @@ export function DepartureGroups({
                 <span aria-hidden="true">{favoriteIds.has(group.station.id) ? '★' : '☆'}</span>
               </button>
             </header>
-            {group.status === 'error' && group.departures.length === 0 && (
+            {group.status === 'error' && group.retainedDepartures.length === 0 && (
               <p role="alert">Abfahrten konnten nicht geladen werden</p>
             )}
-            {group.status === 'error' && group.departures.length > 0 && (
+            {group.status === 'error' && group.retainedDepartures.length > 0 && (
               <p className="stale-message" role="alert">
                 Aktualisierung fehlgeschlagen – gespeicherte Daten werden angezeigt
               </p>
             )}
-            {groupStale && group.status !== 'error' && group.departures.length > 0 && (
+            {groupStale && group.status !== 'error' && group.retainedDepartures.length > 0 && (
               <p className="stale-message">Daten möglicherweise veraltet</p>
             )}
             {group.status !== 'error' && visibleDepartures.length === 0 && (
               <div className="led-display led-display-empty">
-                <p role="status">Keine Abfahrten in den nächsten 30 Minuten</p>
+                <p role="status">Keine Abfahrten in den nächsten {departureHorizonMinutes} Minuten</p>
               </div>
             )}
-            {group.status === 'error' && group.departures.length > 0 && visibleDepartures.length === 0 && (
-              <p>Keine aktuellen Abfahrten in den nächsten 30 Minuten</p>
+            {group.status === 'error' && group.retainedDepartures.length > 0 && visibleDepartures.length === 0 && (
+              <p>Keine aktuellen Abfahrten in den nächsten {departureHorizonMinutes} Minuten</p>
             )}
             {visibleDepartures.length > 0 && (
               <div
@@ -161,6 +182,18 @@ export function DepartureGroups({
                   ))}
                 </ul>
               </div>
+            )}
+            {(canExpand || isExpanded) && (
+              <button
+                className="station-expansion-button"
+                type="button"
+                aria-expanded={isExpanded}
+                aria-label={`${group.station.displayName} ${isExpanded ? 'weniger Abfahrten anzeigen' : '30 Minuten mehr anzeigen'}`}
+                onClick={() => onToggleExpansion(group.station.id)}
+              >
+                <span aria-hidden="true">{isExpanded ? '⌃' : '⌄'}</span>
+                {isExpanded ? 'Weniger anzeigen' : '+30 min anzeigen'}
+              </button>
             )}
             <p className="station-update">
               {group.status === 'success' && !groupStale && group.lastSuccessfulAtMs !== null && (

@@ -15,8 +15,9 @@ application database and remain within free service tiers.
 
 1. Request browser geolocation when the app opens.
 2. Query stations in a bounding box centered on the user.
-3. Start with approximately 300 m in each direction; retry with 500 m and then
-   1000 m if no stations are returned.
+3. Use automatic nearby search by default. Automatic mode starts at 300 m in
+   each direction and retries with 500 m and then 1000 m if no stations are
+   returned. Manual mode uses only the configured radius without expansion.
 4. Fetch departures for discovered stations.
 5. Group results by station and sort each group chronologically.
 
@@ -72,6 +73,15 @@ Departures less than one minute away are displayed as `Jetzt`. The absolute
 `HH:mm` time is always visible, with remaining minutes as the primary value.
 The API behavior when `hasActualDeparture` is false must be investigated; the
 application must not invent scheduled departure fields or timestamps.
+
+Personalization supports global departure horizons of 15, 30, 45, and 60
+minutes, with 30 minutes as the default. An individual station may be expanded
+by 30 minutes beyond the selected global horizon, up to a maximum effective
+horizon of 90 minutes. The application displays only departures actually
+returned by CVAG; configured values do not guarantee that the API provides
+data for the complete period. The expansion control is shown only when
+additional returned departures are available, and expanding or collapsing a
+station does not trigger an API request.
 
 ## Refresh and lifecycle
 

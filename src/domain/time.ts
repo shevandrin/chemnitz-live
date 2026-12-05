@@ -1,9 +1,10 @@
 import type { Departure } from './models'
 
 const MINUTE_IN_MILLISECONDS = 60_000
-const DEPARTURE_WINDOW_IN_MILLISECONDS = 30 * MINUTE_IN_MILLISECONDS
 
 export const DEFAULT_DEPARTURE_WINDOW_MINUTES = 30
+export const MAX_EFFECTIVE_DEPARTURE_WINDOW_MINUTES = 90
+export const SUPPORTED_DEPARTURE_HORIZON_MINUTES = [15, 30, 45, 60] as const
 
 function isValidDepartureTimestamp(departureAtMs: number | null): departureAtMs is number {
   return departureAtMs !== null && Number.isFinite(departureAtMs)
@@ -81,7 +82,27 @@ export function filterDeparturesWithinNext30Minutes(
   departures: readonly Departure[],
   nowMs: number,
 ): Departure[] {
-  const windowEndMs = nowMs + DEPARTURE_WINDOW_IN_MILLISECONDS
+  return filterDeparturesWithinMinutes(
+    departures,
+    nowMs,
+    DEFAULT_DEPARTURE_WINDOW_MINUTES,
+  )
+}
+
+export function filterDeparturesWithinMinutes(
+  departures: readonly Departure[],
+  nowMs: number,
+  horizonMinutes: number,
+): Departure[] {
+  if (
+    !Number.isFinite(horizonMinutes) ||
+    horizonMinutes <= 0 ||
+    horizonMinutes > MAX_EFFECTIVE_DEPARTURE_WINDOW_MINUTES
+  ) {
+    throw new RangeError('Der Abfahrtshorizont ist ungültig.')
+  }
+
+  const windowEndMs = nowMs + horizonMinutes * MINUTE_IN_MILLISECONDS
 
   return removePastDepartures(departures, nowMs).filter(({ timing }) => {
     return isValidDepartureTimestamp(timing.departureAt) && timing.departureAt <= windowEndMs

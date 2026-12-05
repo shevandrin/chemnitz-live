@@ -1,5 +1,5 @@
 import type { CvagClient } from '../api/cvagClient'
-import type { Station } from '../domain/models'
+import type { AppSettings, Station } from '../domain/models'
 import type { LocationCoordinates } from '../geolocation/geolocation'
 import { boundsForDistance } from './geo'
 
@@ -22,8 +22,11 @@ export async function searchNearbyStations(
   client: CvagClient,
   coordinates: LocationCoordinates,
   signal?: AbortSignal,
+  settings?: Pick<AppSettings, 'nearbySearchMode' | 'nearbyRadiusMeters'>,
 ): Promise<Station[]> {
-  for (const distanceMeters of NEARBY_SEARCH_DISTANCES_METERS) {
+  const distances = getSearchDistances(settings)
+
+  for (const distanceMeters of distances) {
     const stations = await client.findStations(
       boundsForDistance(
         coordinates.latitude,
@@ -42,8 +45,31 @@ export async function searchNearbyStations(
   return []
 }
 
+function getSearchDistances(
+  settings?: Pick<AppSettings, 'nearbySearchMode' | 'nearbyRadiusMeters'>,
+): readonly number[] {
+  if (settings?.nearbySearchMode !== 'manual') {
+    return NEARBY_SEARCH_DISTANCES_METERS
+  }
+
+  const radiusMeters = settings.nearbyRadiusMeters
+  if (
+    !Number.isInteger(radiusMeters) ||
+    radiusMeters < 100 ||
+    radiusMeters > 1000 ||
+    radiusMeters % 100 !== 0
+  ) {
+    throw new RangeError('Ungültiger manueller Suchradius.')
+  }
+
+  return [radiusMeters]
+}
+
 export interface NearbySearchController {
-  search(coordinates: LocationCoordinates): Promise<Station[] | null>
+  search(
+    coordinates: LocationCoordinates,
+    settings?: Pick<AppSettings, 'nearbySearchMode' | 'nearbyRadiusMeters'>,
+  ): Promise<Station[] | null>
   cancel(): void
 }
 
@@ -54,7 +80,7 @@ export function createNearbySearchController(
   let requestId = 0
 
   return {
-    async search(coordinates) {
+    async search(coordinates, settings) {
       activeController?.abort()
       const controller = new AbortController()
       activeController = controller
@@ -65,6 +91,7 @@ export function createNearbySearchController(
           client,
           coordinates,
           controller.signal,
+          settings,
         )
 
         return currentRequestId === requestId ? stations : null

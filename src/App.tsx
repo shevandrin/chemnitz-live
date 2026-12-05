@@ -4,8 +4,9 @@ import { createCvagClient } from './api/cvagClient'
 import {
   createGeolocationAdapter,
   GeolocationAdapterError,
+  type LocationCoordinates,
 } from './geolocation/geolocation'
-import type { FavoriteStation, MonitorMode, Station } from './domain/models'
+import type { AppSettings, FavoriteStation, MonitorMode, Station } from './domain/models'
 import { createNearbySearchController } from './nearby/search'
 import {
   createDepartureLoadController,
@@ -13,13 +14,24 @@ import {
 } from './departures/loader'
 import { DepartureGroups, type DepartureViewState } from './departures/DepartureGroups'
 import {
+  toggleExpandedStation,
+} from './departures/expansion'
+import {
   addFavorite,
+  DEFAULT_APP_SETTINGS,
+  readAppSettings,
   readFavorites,
   readMonitorMode,
   removeFavorite,
+  writeAppSettings,
   writeMonitorMode,
 } from './storage/preferences'
 import { StationPicker } from './stations/StationPicker'
+import { SettingsPanel } from './settings/SettingsPanel'
+import {
+  createSettingsSearchLifecycle,
+  type SettingsSearchLifecycle,
+} from './settings/searchLifecycle'
 import {
   COUNTDOWN_INTERVAL_MS,
   DEPARTURE_POLL_INTERVAL_MS,
@@ -66,6 +78,14 @@ function PlusIcon() {
   )
 }
 
+function SettingsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-5v2m0 13v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </svg>
+  )
+}
+
 function App() {
   const serviceWorkerRegistration = useRef<ServiceWorkerRegistration | undefined>(undefined)
   const lastPwaUpdateCheckMs = useRef(0)
@@ -108,6 +128,12 @@ function App() {
   const [departureState, setDepartureState] = useState<DepartureViewState>('idle')
   const [displayNowMs, setDisplayNowMs] = useState(0)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [settings, setSettings] = useState<AppSettings>(() => readAppSettings())
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [expandedStationIds, setExpandedStationIds] = useState<Set<string>>(
+    () => new Set(),
+  )
+  const settingsButtonRef = useRef<HTMLButtonElement>(null)
   const requestVersion = useRef(0)
   const nearbyController = useRef(createNearbySearchController(cvagClient))
   const departureController = useRef(createDepartureLoadController(cvagClient))
@@ -115,6 +141,9 @@ function App() {
   const nearbyStationsRef = useRef(nearbyStations)
   const favoritesRef = useRef(favorites)
   const modeRef = useRef(mode)
+  const settingsRef = useRef(settings)
+  const lastCoordinatesRef = useRef<LocationCoordinates | null>(null)
+  const settingsSearchLifecycle = useRef<SettingsSearchLifecycle | null>(null)
   const refreshInFlight = useRef(false)
   const backoffFailureCount = useRef(0)
   const automaticRefreshRef = useRef<() => void>(() => undefined)
@@ -124,12 +153,30 @@ function App() {
     () => new Set(favorites.map((favorite) => favorite.id)),
     [favorites],
   )
+  const stationMembershipKey = useMemo(() => {
+    const stations = mode === 'nearby' ? nearbyStations : favorites
+    return stations.map(({ id }) => id).sort().join('|')
+  }, [favorites, mode, nearbyStations])
+  const previousMembershipRef = useRef({ mode, stationMembershipKey })
 
   useEffect(() => {
     nearbyStationsRef.current = nearbyStations
     favoritesRef.current = favorites
     modeRef.current = mode
   }, [favorites, mode, nearbyStations])
+
+  useEffect(() => {
+    const previous = previousMembershipRef.current
+    if (previous.mode !== mode || previous.stationMembershipKey !== stationMembershipKey) {
+      setExpandedStationIds(new Set())
+    }
+    previousMembershipRef.current = { mode, stationMembershipKey }
+  }, [mode, stationMembershipKey])
+
+  useEffect(() => {
+    settingsRef.current = settings
+    writeAppSettings(settings)
+  }, [settings])
 
   useEffect(() => {
     writeMonitorMode(mode)
@@ -230,7 +277,7 @@ function App() {
   )
 
   const loadNearbyStations = useCallback(
-    async (preserveDepartures = true) => {
+    async (preserveDepartures = true, useCachedCoordinates = false) => {
       clearPollTimer()
       const version = ++requestVersion.current
       nearbyController.current.cancel()
@@ -238,17 +285,24 @@ function App() {
       if (!preserveDepartures) {
         resetDepartureState()
       }
-      setNearbyState('loading-location')
+      const cachedCoordinates = useCachedCoordinates
+        ? lastCoordinatesRef.current
+        : null
+      setNearbyState(cachedCoordinates === null ? 'loading-location' : 'loading-stations')
 
       try {
-        const coordinates = await geolocation.getCurrentPosition()
+        const coordinates = cachedCoordinates ?? await geolocation.getCurrentPosition()
+        lastCoordinatesRef.current = coordinates
 
         if (version !== requestVersion.current) {
           return
         }
 
         setNearbyState('loading-stations')
-        const result = await nearbyController.current.search(coordinates)
+        const result = await nearbyController.current.search(
+          coordinates,
+          settingsRef.current,
+        )
 
         if (version !== requestVersion.current || result === null) {
           return
@@ -415,6 +469,27 @@ function App() {
   }, [cancelActiveRequests, loadFavoriteDepartures, mode])
 
   useEffect(() => {
+    return () => {
+      settingsSearchLifecycle.current?.dispose()
+      settingsSearchLifecycle.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (settingsSearchLifecycle.current === null) {
+      settingsSearchLifecycle.current = createSettingsSearchLifecycle({
+        initialSettings: settings,
+        isNearby: () => modeRef.current === 'nearby',
+        onSearch: () => {
+          void loadNearbyStations(true, true)
+        },
+      })
+    } else {
+      settingsSearchLifecycle.current.update(settings)
+    }
+  }, [loadNearbyStations, settings])
+
+  useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         lifecycle.current?.handleVisibilityChange()
@@ -457,7 +532,12 @@ function App() {
     setPickerOpen(false)
   }, [])
 
+  const closeSettings = useCallback(() => {
+    setSettingsOpen(false)
+  }, [])
+
   const changeMode = useCallback((nextMode: MonitorMode) => {
+    settingsSearchLifecycle.current?.cancel()
     if (nextMode !== mode) {
       commitDepartureGroups([])
       setDepartureState('idle')
@@ -466,12 +546,27 @@ function App() {
     setMode(nextMode)
   }, [commitDepartureGroups, mode])
 
+  const resetSettings = useCallback(() => {
+    setSettings({ ...DEFAULT_APP_SETTINGS })
+  }, [])
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div className="app-toolbar">
           <h1>Chemnitz Live</h1>
           <div className="toolbar-actions">
+            <button
+              ref={settingsButtonRef}
+              className="icon-button"
+              type="button"
+              aria-label={settingsOpen ? 'Einstellungen schließen' : 'Einstellungen öffnen'}
+              aria-expanded={settingsOpen}
+              aria-controls="application-settings-panel"
+              onClick={() => setSettingsOpen((current) => !current)}
+            >
+              <SettingsIcon />
+            </button>
             <button
               className="icon-button"
               type="button"
@@ -518,6 +613,15 @@ function App() {
           </button>
         </nav>
 
+        <SettingsPanel
+          settings={settings}
+          expanded={settingsOpen}
+          triggerRef={settingsButtonRef}
+          onChange={setSettings}
+          onReset={resetSettings}
+          onClose={closeSettings}
+        />
+
         {mode === 'nearby' ? (
           <section className="mode-panel" aria-labelledby="nearby-heading">
             <h2 id="nearby-heading" className="sr-only">In meiner Nähe</h2>
@@ -534,7 +638,10 @@ function App() {
                 groups={departureGroups}
                 state={departureState}
                 referenceNowMs={displayNowMs}
+                departureHorizonMinutes={settings.departureHorizonMinutes}
+                expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
+                onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
                 onToggleFavorite={(station) => favoriteIds.has(station.id)
                   ? removeStationFromFavorites(station.id)
                   : addStationToFavorites(station)}
@@ -554,7 +661,10 @@ function App() {
                 groups={departureGroups}
                 state={departureState}
                 referenceNowMs={displayNowMs}
+                departureHorizonMinutes={settings.departureHorizonMinutes}
+                expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
+                onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
                 onToggleFavorite={(station) => removeStationFromFavorites(station.id)}
               />
             )}

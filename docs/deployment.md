@@ -81,7 +81,18 @@ or **Install** from the browser menu.
 
 The v1.0.0 release checklist is complete and the release is published at
 <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>. The version
-remains recorded as `1.0.0` in `package.json` and `package-lock.json`.
+of the current application is now `1.1.0` in `package.json` and
+`package-lock.json`; the v1.0.0 references above remain historical.
+
+The v1.1.0 Personalization implementation is prepared for release but is not
+published yet. Its production build continues to use
+`VITE_BASE_PATH=/chemnitz-live/` and the existing public Worker URL. No Worker
+deployment is required for this frontend-only release preparation.
+
+Existing `chemnitz-live:favorites:v1` and `chemnitz-live:mode:v1` localStorage
+keys remain unchanged. Missing personalization settings use the documented
+defaults, so existing v1.0.0 installations are upgraded without deleting
+favorites or the selected mode.
 
 A frontend rollback can republish a previously verified `dist/` artifact or
 revert `main` to a known-good commit and rerun the workflow. The Cloudflare

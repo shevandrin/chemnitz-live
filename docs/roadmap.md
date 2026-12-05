@@ -16,14 +16,17 @@ subject to the free-tier, privacy, and API constraints in
 
 Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-## v1.1.0 — Personalization — Next development milestone
+## v1.1.0 — Personalization — Implementation complete, release preparation pending
 
-- Make the nearby station search area configurable.
-- Make the departure time horizon configurable.
-- Add a compact, collapsible settings panel accessible with one tap.
-- Persist the new user preferences in `localStorage`.
-- Allow users to expand the departure horizon for an individual station by
+- [x] Make the nearby station search area configurable.
+- [x] Make the departure time horizon configurable.
+- [x] Add a compact, collapsible settings panel accessible with one tap.
+- [x] Persist the new user preferences in `localStorage`.
+- [x] Allow users to expand the departure horizon for an individual station by
   30 minutes.
+
+The milestone is not released yet. Commit 9 covers version preparation,
+release notes, and final publication checks.
 
 ## v1.2.0 — Multimodal Transport
 

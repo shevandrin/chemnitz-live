@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { FavoriteStation } from '../domain/models'
 import {
+  DEFAULT_APP_SETTINGS,
   addFavorite,
+  readAppSettings,
   readFavorites,
   readMonitorMode,
   removeFavorite,
+  resetAppSettings,
+  writeAppSettings,
   writeFavorites,
   writeMonitorMode,
 } from './preferences'
@@ -87,5 +91,86 @@ describe('local preferences', () => {
     expect(readMonitorMode(preferences)).toBe('favorites')
     preferences.setItem('chemnitz-live:mode:v1', 'invalid')
     expect(readMonitorMode(preferences)).toBe('nearby')
+  })
+
+  it('uses the documented defaults when settings are missing', () => {
+    expect(readAppSettings(storage())).toEqual(DEFAULT_APP_SETTINGS)
+  })
+
+  it('stores and restores versioned application settings', () => {
+    const preferences = storage()
+    const settings = {
+      nearbySearchMode: 'manual' as const,
+      nearbyRadiusMeters: 1000,
+      departureHorizonMinutes: 60 as const,
+    }
+
+    writeAppSettings(settings, preferences)
+
+    expect(readAppSettings(preferences)).toEqual(settings)
+  })
+
+  it('validates settings fields independently', () => {
+    const preferences = storage({
+      'chemnitz-live:settings:v1': JSON.stringify({
+        version: 1,
+        settings: {
+          nearbySearchMode: 'manual',
+          nearbyRadiusMeters: 350,
+          departureHorizonMinutes: 60,
+        },
+      }),
+    })
+
+    expect(readAppSettings(preferences)).toEqual({
+      nearbySearchMode: 'manual',
+      nearbyRadiusMeters: 300,
+      departureHorizonMinutes: 60,
+    })
+  })
+
+  it('falls back to defaults for malformed JSON and unknown versions', () => {
+    const preferences = storage({ 'chemnitz-live:settings:v1': '{' })
+    expect(readAppSettings(preferences)).toEqual(DEFAULT_APP_SETTINGS)
+
+    preferences.setItem(
+      'chemnitz-live:settings:v1',
+      JSON.stringify({ version: 2, settings: { nearbyRadiusMeters: 1000 } }),
+    )
+    expect(readAppSettings(preferences)).toEqual(DEFAULT_APP_SETTINGS)
+  })
+
+  it('resets settings without changing favorites or monitor mode storage', () => {
+    const preferences = storage()
+    writeFavorites([station], preferences)
+    writeMonitorMode('favorites', preferences)
+    writeAppSettings(
+      {
+        nearbySearchMode: 'manual',
+        nearbyRadiusMeters: 1000,
+        departureHorizonMinutes: 60,
+      },
+      preferences,
+    )
+
+    expect(resetAppSettings(preferences)).toEqual(DEFAULT_APP_SETTINGS)
+    expect(readAppSettings(preferences)).toEqual(DEFAULT_APP_SETTINGS)
+    expect(readFavorites(preferences)).toEqual([station])
+    expect(readMonitorMode(preferences)).toBe('favorites')
+  })
+
+  it('handles unavailable storage without throwing', () => {
+    const unavailable = {
+      getItem: () => {
+        throw new Error('storage unavailable')
+      },
+      setItem: () => {
+        throw new Error('storage unavailable')
+      },
+    }
+
+    expect(readAppSettings(unavailable)).toEqual(DEFAULT_APP_SETTINGS)
+    expect(() => writeAppSettings(DEFAULT_APP_SETTINGS, unavailable)).not.toThrow()
+    expect(resetAppSettings(unavailable)).toEqual(DEFAULT_APP_SETTINGS)
   })
 })

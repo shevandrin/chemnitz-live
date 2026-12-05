@@ -1,6 +1,6 @@
 # Chemnitz Live Backlog
 
-Status values are `Ready`, `Planned`, `Blocked`, `Pending verification`, and
+Status values are `Ready`, `Planned`, `Blocked`, `In progress`, `Pending verification`, and
 `Completed`.
 The initial implementation history remains in
 [`docs/implementation-plan.md`](./implementation-plan.md); this file tracks
@@ -10,9 +10,10 @@ follow-up work after that plan.
 
 - CVAG currently does not provide station coordinates. The application must
   not calculate or display fictional distances or distance-based ordering.
-- The available CVAG departure horizon must be verified before implementing
-  longer time ranges. Do not assume that requesting a longer range is
-  supported by the API.
+- The available CVAG departure horizon must be treated as availability data,
+  not a guaranteed provider limit. The client must display only departures
+  returned by the API and must not assume that a longer configured range
+  guarantees additional data.
 - Transport type classification must be based on verified API responses. The
   `B`, `T`, `C`, and `V` indicators must not be assigned from unsupported
   assumptions about line names.
@@ -168,29 +169,58 @@ follow-up work after that plan.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
-  - The default remains 300 m with supported expansion through 500 and 1000 m.
+  - Automatic mode remains the default and searches 300 m, then 500 m, then
+    1000 m after successful empty responses only.
+  - Manual mode searches exactly once using the validated 100–1000 m radius
+    and never expands automatically.
   - User-selected values are validated and do not exceed Worker limits.
   - No station coordinates or fictional distances are displayed.
   - Preference restoration does not request geolocation unnecessarily.
 - Technical dependencies: Bounding-box utilities, Worker maximum extent,
   localStorage preference schema, and manual API verification.
-- Status: Planned
+- Commit 3 implementation: Nearby search now accepts the validated search mode
+  and radius while preserving the previous automatic default. Application
+  integration and lifecycle verification remain outstanding.
+- Commit 6 implementation: Settings are restored and persisted through the
+  versioned storage helper and are applied to nearby search. Automatic mode
+  retains bounded expansion; manual mode performs one debounced search using
+  the selected radius.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-111 — Configurable departure horizon
 
 - Category: Personalization / Departure display
-- Description: Let users choose the departure horizon after verifying that the
-  CVAG endpoint and Worker support longer ranges.
+- Description: Let users choose a 15-, 30-, 45-, or 60-minute departure
+  horizon after the CVAG response investigation, while treating longer data
+  availability as conditional.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
-  - The supported horizon is established from verified API behavior.
-  - The client never claims a longer range than the API can provide.
+  - The supported display values are 15, 30, 45, and 60 minutes, with 30
+    minutes as the default.
+  - The client displays only returned departures and never claims that the
+    configured period is guaranteed by CVAG.
   - Filtering, sorting, countdowns, and stale-data handling remain correct.
   - The default 30-minute horizon remains available.
 - Technical dependencies: CVAG investigation, Worker validation, domain time
   utilities, and request-budget review.
-- Status: Blocked
+- Commit 1 investigation (2026-12-05): One targeted request each for
+  `CAG-131` (Zentralhaltestelle), `CAG-75` (Roter Turm), `CAG-18`
+  (Tschaikowskistr.), and `CAG-732` (Wüstenbrand, Kühlhaus) observed future
+  data through approximately 35–58 minutes. Counts did not increase after
+  60 minutes, so 90-minute coverage is not verified. See the detailed sample
+  in [`docs/api.md`](./api.md).
+- Commit 4 implementation: The loader retains validated future departures in
+  memory through 90 minutes while preserving the existing 30-minute display
+  list. Application integration and verification remain outstanding.
+- Commit 6 implementation: The selected 15-, 30-, 45-, or 60-minute horizon
+  now filters retained departures locally in both monitor modes without extra
+  API requests.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-112 — Compact settings panel
 
@@ -207,7 +237,17 @@ follow-up work after that plan.
   - Opening settings does not trigger API requests by itself.
 - Technical dependencies: CL-110, CL-111, existing mode UI, and accessibility
   patterns.
-- Status: Planned
+- Commit 5 implementation: Added a standalone controlled settings panel with
+  German labels, native controls, conditional manual-radius visibility,
+  keyboard-operable Escape closing, and no API side effects. Persistence and
+  lifecycle integration remain outstanding.
+- Commit 6 implementation: The panel is connected to the persisted settings
+  state while keeping its expanded state presentation-only. Network effects
+  are owned by the application lifecycle rather than the panel.
+- Verification: Commit 5 manual verification passed all 13 checks; Commit 6
+  manual verification passed all 20 checks; Commit 8 accessibility review
+  found no additional defect.
+- Status: Completed
 
 ### CL-113 — Persist personalization preferences
 
@@ -223,23 +263,41 @@ follow-up work after that plan.
   - Schema migration remains backward compatible with favorites and mode.
 - Technical dependencies: Existing storage adapter, CL-110, CL-111, and
   migration tests.
-- Status: Planned
+- Commit 6 implementation: Application startup restores validated settings and
+  later changes are persisted without affecting favorites, monitor mode,
+  coordinates, or departure data.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-114 — Per-station horizon expansion
 
 - Category: Departure display / Personalization
 - Description: Allow an individual station to expand its display horizon by
-  30 minutes without changing the global default.
+  30 minutes without changing the global default, up to a maximum effective
+  horizon of 90 minutes.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
   - The action is available per station and has an accessible state.
+  - The control is shown only when additional returned departures are
+    available within the extended horizon.
+  - Expanding or collapsing does not trigger an API request.
   - Only supported API data is displayed; no fabricated departures appear.
   - Request budget and refresh behavior remain bounded.
   - Expansion can be reset and does not affect other stations.
-- Technical dependencies: CL-111, station-group state, API horizon evidence,
-  and refresh budget review.
-- Status: Blocked
+- Technical dependencies: CL-111, station-group state, documented API
+  availability limitations, and refresh budget review.
+- Commit 1 investigation (2026-12-05): The endpoint sample did not establish
+  a guaranteed response horizon. Implementation may proceed by displaying only
+  returned data and keeping expansion request-free.
+- Commit 7 implementation: Added ephemeral station-ID expansion controls in
+  Nearby and Favorites modes. Expanded groups use retained departures locally,
+  cap the effective horizon at 90 minutes, and reset only for mode or station
+  membership changes.
+- Verification: Commit 7 manual verification passed all 22 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ## v1.2.0 — Multimodal Transport
 
