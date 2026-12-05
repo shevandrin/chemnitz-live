@@ -190,6 +190,26 @@ before.
 Testing: `npm run test`, `npm run lint`, `npm run build`, production asset and
 font precache checks, then narrow iPhone and desktop browser visual checks.
 
+## 10.2 Application icon
+
+Purpose: replace the provisional application icon references with the supplied
+PNG icon set without changing application behavior or regenerating the artwork.
+
+Expected changes: verify the favicon, Apple Touch Icon, regular PWA icons, and
+maskable icon; keep their manifest and HTML references compatible with the
+`/chemnitz-live/` base path; remove obsolete unreferenced icon files; and
+document dimensions and maskable safe-area verification.
+
+Acceptance: the production manifest references the 192 × 192, 512 × 512, and
+maskable PNG assets; `index.html` references the supplied favicon and Apple
+Touch Icon; all assets are present in `dist/` and the service-worker precache;
+the maskable artwork remains inside the central safe area; and no application
+or deployment behavior changes.
+
+Testing: inspect PNG dimensions and maskable safe area, run `npm run test`,
+`npm run lint`, and `npm run build`, then verify manifest, HTML references,
+built icon files, and service-worker precache entries.
+
 ## 11. Polish accessibility and release readiness
 
 Purpose: validate the complete first release without expanding scope.

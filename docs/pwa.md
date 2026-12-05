@@ -15,8 +15,17 @@ konfiguriert.
 
 Das Manifest wird mit `vite-plugin-pwa` erzeugt. Es verwendet den Namen
 `Chemnitz Live`, die Sprache `de`, den Standalone-Modus und ein neutrales,
-provisorisches ÖPNV-Motiv. Die Icons liegen unter `public/icons/`; die
-Gestaltung ist kein offizielles CVAG-Branding und wird später ersetzt.
+provisorisches ÖPNV-Motiv. Die verwendeten PNG-Dateien sind:
+
+- `public/favicon.png` — 32 × 32 Pixel
+- `public/icons/apple-touch-icon.png` — 180 × 180 Pixel
+- `public/icons/icon-192.png` — 192 × 192 Pixel
+- `public/icons/icon-512.png` — 512 × 512 Pixel
+- `public/icons/icon-maskable.png` — 512 × 512 Pixel, als `maskable` im Manifest
+
+Die Maske hält das Tram-Motiv innerhalb der zentralen Safe Area des 512-Pixel-
+Icons. Die Gestaltung ist kein offizielles CVAG-Branding. Ein unreferenziertes
+altes SVG-Transportmotiv wurde entfernt.
 
 ## Caching und Updates
 
