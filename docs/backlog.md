@@ -64,7 +64,7 @@ follow-up work after that plan.
   - Favorites and other localStorage data remain intact during updates.
 - Technical dependencies: Deployed GitHub Pages frontend, iPhone/Safari,
   installed PWA, browser developer tools, and `docs/pwa.md`.
-- Status: Pending verification
+- Status: Implementation complete — manual verification pending
 
 ### CL-101 — Replace transport icons with letter indicators
 
@@ -82,7 +82,7 @@ follow-up work after that plan.
   - Existing departure and accessibility tests are updated.
 - Technical dependencies: CVAG response mapping and `DepartureRow` rendering;
   current API evidence must be reviewed before adding City-Bahn mapping.
-- Status: Implementation complete — manual verification pending
+- Status: Completed
 
 ### CL-102 — Complete manual release verification
 

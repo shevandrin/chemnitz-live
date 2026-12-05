@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRegisterSW } from 'virtual:pwa-register/react'
 import { createCvagClient } from './api/cvagClient'
 import {
   createGeolocationAdapter,
@@ -25,6 +26,10 @@ import {
   getBackoffDelayMs,
 } from './refresh/policy'
 import { createRefreshLifecycle, type RefreshLifecycle } from './refresh/lifecycle'
+import {
+  PWA_UPDATE_CHECK_THROTTLE_MS,
+  shouldCheckForPwaUpdate,
+} from './pwa/updatePolicy'
 import './App.css'
 
 type NearbyViewState =
@@ -62,6 +67,39 @@ function PlusIcon() {
 }
 
 function App() {
+  const serviceWorkerRegistration = useRef<ServiceWorkerRegistration | undefined>(undefined)
+  const lastPwaUpdateCheckMs = useRef(0)
+  const checkPwaUpdate = useCallback(() => {
+    const registration = serviceWorkerRegistration.current
+    const nowMs = Date.now()
+
+    if (
+      registration === undefined ||
+      document.visibilityState === 'hidden' ||
+      !shouldCheckForPwaUpdate(
+        nowMs,
+        lastPwaUpdateCheckMs.current,
+        PWA_UPDATE_CHECK_THROTTLE_MS,
+      )
+    ) {
+      return
+    }
+
+    lastPwaUpdateCheckMs.current = nowMs
+    void registration.update().catch(() => undefined)
+  }, [])
+
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    immediate: true,
+    onNeedRefresh: () => undefined,
+    onRegisteredSW: (_scriptUrl, registration) => {
+      serviceWorkerRegistration.current = registration
+      checkPwaUpdate()
+    },
+  })
   const [mode, setMode] = useState<MonitorMode>(() => readMonitorMode())
   const [favorites, setFavorites] = useState<FavoriteStation[]>(() => readFavorites())
   const [nearbyState, setNearbyState] = useState<NearbyViewState>('loading-location')
@@ -386,6 +424,7 @@ function App() {
 
       lifecycle.current?.handleVisibilityChange()
       setDisplayNowMs(Date.now())
+      checkPwaUpdate()
       if (modeRef.current === 'nearby') {
         void loadNearbyStations(true)
       } else {
@@ -396,6 +435,7 @@ function App() {
     const startupTimer = window.setTimeout(() => {
       lifecycle.current?.start()
       setDisplayNowMs(Date.now())
+      checkPwaUpdate()
     }, 0)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
@@ -403,7 +443,7 @@ function App() {
       window.clearTimeout(startupTimer)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [cancelActiveRequests, loadFavoriteDepartures, loadNearbyStations])
+  }, [cancelActiveRequests, checkPwaUpdate, loadFavoriteDepartures, loadNearbyStations])
 
   const addStationToFavorites = useCallback((station: Station) => {
     setFavorites((current) => addFavorite(current, station))
@@ -453,6 +493,20 @@ function App() {
           </div>
         </div>
       </header>
+
+      {needRefresh && (
+        <aside className="update-notice" role="status" aria-live="polite">
+          <p>Neue Version verfügbar</p>
+          <div className="update-notice-actions">
+            <button type="button" onClick={() => void updateServiceWorker(true)}>
+              Jetzt aktualisieren
+            </button>
+            <button type="button" onClick={() => setNeedRefresh(false)}>
+              Später
+            </button>
+          </div>
+        </aside>
+      )}
 
       <main className="app-main">
         <nav className="mode-navigation" aria-label="Anzeigemodus">
