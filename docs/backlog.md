@@ -119,15 +119,13 @@ follow-up work after that plan.
   Worker, and release approval.
 - Status: Blocked
 
-## v1.1.0 — Personalization
-
 ### CL-115 — Display application version and build identifier
 
 - Category: Diagnostics / Release transparency
 - Description: Provide a compact, accessible way to view the application
   version and build identifier for troubleshooting deployed PWA updates.
 - Priority: Low
-- Target version: v1.1.0
+- Target version: v1.0.0
 - Acceptance criteria:
   - The displayed version and build identifier are generated from release
     build metadata rather than maintained as unrelated UI constants.
@@ -137,7 +135,9 @@ follow-up work after that plan.
   - No sensitive deployment information is exposed.
 - Technical dependencies: Release/versioning convention, CI build metadata,
   PWA update investigation (CL-104), and accessible UI placement.
-- Status: Planned
+- Status: Implementation complete — manual verification pending
+
+## v1.1.0 — Personalization
 
 ### CL-110 — Configurable nearby search area
 
