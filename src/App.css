@@ -345,6 +345,27 @@ input:focus-visible {
   margin: 0.55rem 0 0;
 }
 
+.station-expansion-button {
+  min-height: 44px;
+  margin: 0.25rem 0 0;
+  padding: 0.45rem 0.5rem;
+  border: 0;
+  color: var(--led-primary);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.station-expansion-button span {
+  display: inline-block;
+  margin-right: 0.35rem;
+}
+
+.station-expansion-button:focus-visible {
+  outline: 2px solid var(--led-primary);
+  outline-offset: 2px;
+}
+
 .fresh-indicator {
   display: inline-block;
   margin-right: 0.35rem;

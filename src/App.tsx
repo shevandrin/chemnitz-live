@@ -14,6 +14,9 @@ import {
 } from './departures/loader'
 import { DepartureGroups, type DepartureViewState } from './departures/DepartureGroups'
 import {
+  toggleExpandedStation,
+} from './departures/expansion'
+import {
   addFavorite,
   DEFAULT_APP_SETTINGS,
   readAppSettings,
@@ -127,6 +130,9 @@ function App() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [settings, setSettings] = useState<AppSettings>(() => readAppSettings())
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [expandedStationIds, setExpandedStationIds] = useState<Set<string>>(
+    () => new Set(),
+  )
   const settingsButtonRef = useRef<HTMLButtonElement>(null)
   const requestVersion = useRef(0)
   const nearbyController = useRef(createNearbySearchController(cvagClient))
@@ -147,12 +153,25 @@ function App() {
     () => new Set(favorites.map((favorite) => favorite.id)),
     [favorites],
   )
+  const stationMembershipKey = useMemo(() => {
+    const stations = mode === 'nearby' ? nearbyStations : favorites
+    return stations.map(({ id }) => id).sort().join('|')
+  }, [favorites, mode, nearbyStations])
+  const previousMembershipRef = useRef({ mode, stationMembershipKey })
 
   useEffect(() => {
     nearbyStationsRef.current = nearbyStations
     favoritesRef.current = favorites
     modeRef.current = mode
   }, [favorites, mode, nearbyStations])
+
+  useEffect(() => {
+    const previous = previousMembershipRef.current
+    if (previous.mode !== mode || previous.stationMembershipKey !== stationMembershipKey) {
+      setExpandedStationIds(new Set())
+    }
+    previousMembershipRef.current = { mode, stationMembershipKey }
+  }, [mode, stationMembershipKey])
 
   useEffect(() => {
     settingsRef.current = settings
@@ -620,7 +639,9 @@ function App() {
                 state={departureState}
                 referenceNowMs={displayNowMs}
                 departureHorizonMinutes={settings.departureHorizonMinutes}
+                expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
+                onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
                 onToggleFavorite={(station) => favoriteIds.has(station.id)
                   ? removeStationFromFavorites(station.id)
                   : addStationToFavorites(station)}
@@ -641,7 +662,9 @@ function App() {
                 state={departureState}
                 referenceNowMs={displayNowMs}
                 departureHorizonMinutes={settings.departureHorizonMinutes}
+                expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
+                onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
                 onToggleFavorite={(station) => removeStationFromFavorites(station.id)}
               />
             )}

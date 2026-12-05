@@ -95,7 +95,11 @@ Departure station groups retain validated, non-persisted departures in memory
 through the maximum effective 90-minute horizon separately from the current
 display list. The application now re-filters retained data locally using the
 selected global horizon in both modes without another API request. Per-station
-expansion remains a later step.
+expansion adds 30 minutes to the selected horizon, capped at 90 minutes, and
+also re-filters retained data locally without another API request. Expansion
+is keyed by station ID and remains ephemeral. It survives refreshes, countdown
+updates, station-object replacement, ordering changes, and global horizon
+changes, but resets when the monitor mode or actual station membership changes.
 
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back

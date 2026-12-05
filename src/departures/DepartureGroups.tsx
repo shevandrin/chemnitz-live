@@ -7,6 +7,10 @@ import {
   sortDeparturesChronologically,
 } from '../domain/time'
 import { isDepartureGroupStale } from './freshness'
+import {
+  getEffectiveStationHorizonMinutes,
+  hasAdditionalDepartures,
+} from './expansion'
 import type { DepartureStationGroup } from './loader'
 import { getTransportIndicator } from './transport'
 
@@ -17,8 +21,10 @@ interface DepartureGroupsProps {
   state: DepartureViewState
   referenceNowMs: number
   departureHorizonMinutes: number
+  expandedStationIds: ReadonlySet<string>
   favoriteIds: ReadonlySet<string>
   onToggleFavorite: (station: Station) => void
+  onToggleExpansion: (stationId: string) => void
 }
 
 function DepartureRow({
@@ -81,8 +87,10 @@ export function DepartureGroups({
   state,
   referenceNowMs,
   departureHorizonMinutes,
+  expandedStationIds,
   favoriteIds,
   onToggleFavorite,
+  onToggleExpansion,
 }: DepartureGroupsProps) {
   if (state === 'loading' && groups.length === 0) {
     return <p role="status">Abfahrten werden geladen …</p>
@@ -101,11 +109,21 @@ export function DepartureGroups({
       {state === 'loading' && <p role="status">Wird aktualisiert …</p>}
       {groups.map((group) => {
         const groupStale = isDepartureGroupStale(group, referenceNowMs)
+        const isExpanded = expandedStationIds.has(group.station.id)
+        const effectiveHorizon = getEffectiveStationHorizonMinutes(
+          departureHorizonMinutes,
+          isExpanded,
+        )
+        const canExpand = hasAdditionalDepartures(
+          group.retainedDepartures,
+          referenceNowMs + (group.clockOffsetMs ?? 0),
+          departureHorizonMinutes,
+        )
         const visibleDepartures = sortDeparturesChronologically(
           filterDeparturesWithinMinutes(
             group.retainedDepartures,
             referenceNowMs + (group.clockOffsetMs ?? 0),
-            departureHorizonMinutes,
+            effectiveHorizon,
           ),
         )
 
@@ -164,6 +182,18 @@ export function DepartureGroups({
                   ))}
                 </ul>
               </div>
+            )}
+            {(canExpand || isExpanded) && (
+              <button
+                className="station-expansion-button"
+                type="button"
+                aria-expanded={isExpanded}
+                aria-label={`${group.station.displayName} ${isExpanded ? 'weniger Abfahrten anzeigen' : '30 Minuten mehr anzeigen'}`}
+                onClick={() => onToggleExpansion(group.station.id)}
+              >
+                <span aria-hidden="true">{isExpanded ? '⌃' : '⌄'}</span>
+                {isExpanded ? 'Weniger anzeigen' : '+30 min anzeigen'}
+              </button>
             )}
             <p className="station-update">
               {group.status === 'success' && !groupStale && group.lastSuccessfulAtMs !== null && (

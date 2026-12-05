@@ -62,13 +62,60 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={60}
+        expandedStationIds={new Set()}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}
+        onToggleExpansion={vi.fn()}
       />,
     )
 
     expect(markup).toContain('Gablenz')
     expect(markup).toContain('Hauptbahnhof')
     expect(markup).toContain('50')
+  })
+
+  it('shows expansion and collapse controls with station-specific accessible names', () => {
+    const now = Date.UTC(2026, 0, 15, 11, 0)
+    const retainedDepartures = [
+      {
+        id: 'extended',
+        stationId: station.id,
+        line: '5',
+        transportMode: 'tram' as const,
+        destination: 'Gablenz',
+        platform: null,
+        timing: { kind: 'realtime' as const, departureAt: now + 50 * 60_000 },
+      },
+    ]
+    const collapsedMarkup = renderToStaticMarkup(
+      <DepartureGroups
+        groups={[group('success', now, retainedDepartures)]}
+        state="ready"
+        referenceNowMs={now}
+        departureHorizonMinutes={30}
+        expandedStationIds={new Set()}
+        favoriteIds={new Set()}
+        onToggleFavorite={vi.fn()}
+        onToggleExpansion={vi.fn()}
+      />,
+    )
+    const expandedMarkup = renderToStaticMarkup(
+      <DepartureGroups
+        groups={[group('success', now, retainedDepartures)]}
+        state="ready"
+        referenceNowMs={now}
+        departureHorizonMinutes={30}
+        expandedStationIds={new Set([station.id])}
+        favoriteIds={new Set()}
+        onToggleFavorite={vi.fn()}
+        onToggleExpansion={vi.fn()}
+      />,
+    )
+
+    expect(collapsedMarkup).toContain('+30 min anzeigen')
+    expect(collapsedMarkup).toContain('aria-expanded="false"')
+    expect(collapsedMarkup).toContain('Testhaltestelle 30 Minuten mehr anzeigen')
+    expect(expandedMarkup).toContain('Weniger anzeigen')
+    expect(expandedMarkup).toContain('aria-expanded="true"')
   })
 })

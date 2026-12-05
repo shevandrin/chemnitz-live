@@ -283,7 +283,11 @@ follow-up work after that plan.
 - Commit 1 investigation (2026-12-05): The endpoint sample did not establish
   a guaranteed response horizon. Implementation may proceed by displaying only
   returned data and keeping expansion request-free.
-- Status: Planned
+- Commit 7 implementation: Added ephemeral station-ID expansion controls in
+  Nearby and Favorites modes. Expanded groups use retained departures locally,
+  cap the effective horizon at 90 minutes, and reset only for mode or station
+  membership changes. Manual verification remains pending.
+- Status: In progress — Commit 7 implemented; application verification pending
 
 ## v1.2.0 — Multimodal Transport
 
