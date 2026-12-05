@@ -226,6 +226,10 @@ follow-up work after that plan.
   - Opening settings does not trigger API requests by itself.
 - Technical dependencies: CL-110, CL-111, existing mode UI, and accessibility
   patterns.
+- Commit 5 implementation: Added a standalone controlled settings panel with
+  German labels, native controls, conditional manual-radius visibility,
+  keyboard-operable Escape closing, and no API side effects. Persistence and
+  lifecycle integration remain outstanding.
 - Status: Planned
 
 ### CL-113 — Persist personalization preferences

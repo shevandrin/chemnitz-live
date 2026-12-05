@@ -69,6 +69,10 @@ The settings defaults are automatic nearby search, 300 metres, and a
 independently; malformed fields fall back to their own defaults. Coordinates,
 departure data, API responses, and station expansion state are never persisted.
 
+The settings panel is a controlled presentation component. Its expanded state
+is ephemeral, and opening or interacting with it does not own or trigger API,
+geolocation, refresh, or persistence operations.
+
 The existing favorites and mode data remain in their existing separate keys:
 
 ```ts

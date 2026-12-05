@@ -5,7 +5,7 @@ import {
   createGeolocationAdapter,
   GeolocationAdapterError,
 } from './geolocation/geolocation'
-import type { FavoriteStation, MonitorMode, Station } from './domain/models'
+import type { AppSettings, FavoriteStation, MonitorMode, Station } from './domain/models'
 import { createNearbySearchController } from './nearby/search'
 import {
   createDepartureLoadController,
@@ -16,10 +16,12 @@ import {
   addFavorite,
   readFavorites,
   readMonitorMode,
+  DEFAULT_APP_SETTINGS,
   removeFavorite,
   writeMonitorMode,
 } from './storage/preferences'
 import { StationPicker } from './stations/StationPicker'
+import { SettingsPanel } from './settings/SettingsPanel'
 import {
   COUNTDOWN_INTERVAL_MS,
   DEPARTURE_POLL_INTERVAL_MS,
@@ -66,6 +68,14 @@ function PlusIcon() {
   )
 }
 
+function SettingsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0-5v2m0 13v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M3 12h2m14 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </svg>
+  )
+}
+
 function App() {
   const serviceWorkerRegistration = useRef<ServiceWorkerRegistration | undefined>(undefined)
   const lastPwaUpdateCheckMs = useRef(0)
@@ -108,6 +118,9 @@ function App() {
   const [departureState, setDepartureState] = useState<DepartureViewState>('idle')
   const [displayNowMs, setDisplayNowMs] = useState(0)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [settings, setSettings] = useState<AppSettings>(() => ({ ...DEFAULT_APP_SETTINGS }))
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsButtonRef = useRef<HTMLButtonElement>(null)
   const requestVersion = useRef(0)
   const nearbyController = useRef(createNearbySearchController(cvagClient))
   const departureController = useRef(createDepartureLoadController(cvagClient))
@@ -457,6 +470,10 @@ function App() {
     setPickerOpen(false)
   }, [])
 
+  const closeSettings = useCallback(() => {
+    setSettingsOpen(false)
+  }, [])
+
   const changeMode = useCallback((nextMode: MonitorMode) => {
     if (nextMode !== mode) {
       commitDepartureGroups([])
@@ -466,12 +483,27 @@ function App() {
     setMode(nextMode)
   }, [commitDepartureGroups, mode])
 
+  const resetSettings = useCallback(() => {
+    setSettings({ ...DEFAULT_APP_SETTINGS })
+  }, [])
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div className="app-toolbar">
           <h1>Chemnitz Live</h1>
           <div className="toolbar-actions">
+            <button
+              ref={settingsButtonRef}
+              className="icon-button"
+              type="button"
+              aria-label={settingsOpen ? 'Einstellungen schließen' : 'Einstellungen öffnen'}
+              aria-expanded={settingsOpen}
+              aria-controls="application-settings-panel"
+              onClick={() => setSettingsOpen((current) => !current)}
+            >
+              <SettingsIcon />
+            </button>
             <button
               className="icon-button"
               type="button"
@@ -517,6 +549,15 @@ function App() {
             Favoriten
           </button>
         </nav>
+
+        <SettingsPanel
+          settings={settings}
+          expanded={settingsOpen}
+          triggerRef={settingsButtonRef}
+          onChange={setSettings}
+          onReset={resetSettings}
+          onClose={closeSettings}
+        />
 
         {mode === 'nearby' ? (
           <section className="mode-panel" aria-labelledby="nearby-heading">
