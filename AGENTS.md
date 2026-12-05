@@ -10,6 +10,16 @@ Do not introduce journey planning, user accounts, authentication, a persistent
 backend database, or paid infrastructure unless the product scope is changed
 explicitly.
 
+## Language Conventions
+
+- Source code, identifiers, and code comments must be in English.
+- Project documentation must be in English.
+- GitHub Issues, Pull Requests, commit messages, changelogs, and release notes
+  must be in English.
+- Implementation reports, audit reports, and Codex responses must be in
+  English.
+- User-facing application text must remain in German.
+
 ## Working style
 
 - Make one logically complete change per Git commit.

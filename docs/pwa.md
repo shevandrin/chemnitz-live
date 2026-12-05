@@ -44,6 +44,16 @@ einem neuen Deployment wird das Update beim nächsten Seitenaufruf oder bei der
 nächsten Service-Worker-Prüfung angeboten; ein Neuladen kann dann bewusst durch
 den Nutzer erfolgen.
 
+### Observed iOS update delay
+
+Manual verification showed that the installed iPhone PWA adopted a published
+frontend update only after a delay. The update eventually became available
+without reinstalling the application. This observation does not establish a
+specific cause or determine whether the service worker, browser cache, GitHub
+Pages, or iOS update behavior was the determining factor. The technical
+investigation is tracked as [CL-104](./backlog.md#cl-104--investigate-ios-pwa-update-delay)
+before the v1.0.0 release.
+
 Die App kann nach einem erfolgreichen Online-Aufruf offline geöffnet werden.
 Favoriten und der zuletzt gewählte Modus kommen weiterhin aus `localStorage`.
 Der Service Worker löscht diese lokalen Präferenzen bei Updates nicht; die

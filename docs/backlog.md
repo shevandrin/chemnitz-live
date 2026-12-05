@@ -1,6 +1,7 @@
 # Chemnitz Live Backlog
 
-Status values are `Ready`, `Planned`, `Blocked`, and `Pending verification`.
+Status values are `Ready`, `Planned`, `Blocked`, `Pending verification`, and
+`Completed`.
 The initial implementation history remains in
 [`docs/implementation-plan.md`](./implementation-plan.md); this file tracks
 follow-up work after that plan.
@@ -41,7 +42,29 @@ follow-up work after that plan.
   - A focused regression test covers the previously failing interaction.
 - Technical dependencies: Existing `StationPicker`, storage adapter, and
   favorite-mode loading; no new dependency.
-- Status: Implementation complete — manual verification pending
+- Status: Completed
+
+### CL-104 — Investigate iOS PWA update delay
+
+- Category: PWA / Release engineering
+- Description: Investigate the observed delay between a successful frontend
+  deployment and the updated application becoming available in iPhone Safari
+  and the installed iPhone PWA. Manual verification confirmed that the update
+  eventually arrived without reinstalling the application, but the observation
+  does not establish a root cause.
+- Priority: High
+- Target version: v1.0.0
+- Acceptance criteria:
+  - Update availability is tested on iPhone Safari and the installed PWA after
+    representative frontend deployments.
+  - Service-worker registration, update checks, prompt flow, and GitHub Pages
+    caching behavior are reviewed using observable evidence.
+  - Any identified cause and mitigation are documented, or the remaining
+    uncertainty is explicitly recorded without speculation.
+  - Favorites and other localStorage data remain intact during updates.
+- Technical dependencies: Deployed GitHub Pages frontend, iPhone/Safari,
+  installed PWA, browser developer tools, and `docs/pwa.md`.
+- Status: Pending verification
 
 ### CL-101 — Replace transport icons with letter indicators
 
@@ -97,6 +120,24 @@ follow-up work after that plan.
 - Status: Blocked
 
 ## v1.1.0 — Personalization
+
+### CL-115 — Display application version and build identifier
+
+- Category: Diagnostics / Release transparency
+- Description: Provide a compact, accessible way to view the application
+  version and build identifier for troubleshooting deployed PWA updates.
+- Priority: Low
+- Target version: v1.1.0
+- Acceptance criteria:
+  - The displayed version and build identifier are generated from release
+    build metadata rather than maintained as unrelated UI constants.
+  - The information is available in the minimal LED interface without
+    obscuring departure data.
+  - Missing or development-only build metadata has a clear fallback.
+  - No sensitive deployment information is exposed.
+- Technical dependencies: Release/versioning convention, CI build metadata,
+  PWA update investigation (CL-104), and accessible UI placement.
+- Status: Planned
 
 ### CL-110 — Configurable nearby search area
 
