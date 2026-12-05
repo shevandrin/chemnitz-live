@@ -71,7 +71,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and release history
+- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and the prepared v1.1.0 entry
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog

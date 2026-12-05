@@ -150,3 +150,6 @@ guarantee that CVAG returns departures for the complete period. v1.1.0 must
 not be marked released until the release owner accepts these limitations and
 the automated checks are executed in a working Node.js environment.
 
+Current status: v1.1.0 is prepared for release, but no tag, deployment, or
+GitHub Release has been created.
+
