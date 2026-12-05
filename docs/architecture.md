@@ -42,9 +42,9 @@ module should:
 The location adapter wraps `navigator.geolocation`. A pure bounding-box helper
 converts radius-in-metres to latitude/longitude deltas using the latitude
 dependent longitude scale. Automatic nearby search keeps the existing
-`[300, 500, 1000]` metre attempts. The planned manual mode will use one
-validated 100–1000 metre radius without expansion. The UI receives permission
-denied, unavailable, and timeout as distinct enough states to offer a favorites
+`[300, 500, 1000]` metre attempts. Manual mode uses one validated 100–1000
+metre radius without expansion. The UI receives permission denied,
+unavailable, and timeout as distinct enough states to offer a favorites
 fallback.
 
 ### Persistence

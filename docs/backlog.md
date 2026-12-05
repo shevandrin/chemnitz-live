@@ -1,6 +1,6 @@
 # Chemnitz Live Backlog
 
-Status values are `Ready`, `Planned`, `Blocked`, `Pending verification`, and
+Status values are `Ready`, `Planned`, `Blocked`, `In progress`, `Pending verification`, and
 `Completed`.
 The initial implementation history remains in
 [`docs/implementation-plan.md`](./implementation-plan.md); this file tracks
@@ -184,8 +184,10 @@ follow-up work after that plan.
 - Commit 6 implementation: Settings are restored and persisted through the
   versioned storage helper and are applied to nearby search. Automatic mode
   retains bounded expansion; manual mode performs one debounced search using
-  the selected radius. Integration verification remains outstanding.
-- Status: In progress — Commit 6 implemented; application verification pending
+  the selected radius.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-111 — Configurable departure horizon
 
@@ -215,8 +217,10 @@ follow-up work after that plan.
   list. Application integration and verification remain outstanding.
 - Commit 6 implementation: The selected 15-, 30-, 45-, or 60-minute horizon
   now filters retained departures locally in both monitor modes without extra
-  API requests. Integration verification remains outstanding.
-- Status: In progress — Commit 6 implemented; application verification pending
+  API requests.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-112 — Compact settings panel
 
@@ -240,7 +244,10 @@ follow-up work after that plan.
 - Commit 6 implementation: The panel is connected to the persisted settings
   state while keeping its expanded state presentation-only. Network effects
   are owned by the application lifecycle rather than the panel.
-- Status: In progress — Commit 6 implemented; application verification pending
+- Verification: Commit 5 manual verification passed all 13 checks; Commit 6
+  manual verification passed all 20 checks; Commit 8 accessibility review
+  found no additional defect.
+- Status: Completed
 
 ### CL-113 — Persist personalization preferences
 
@@ -258,9 +265,10 @@ follow-up work after that plan.
   migration tests.
 - Commit 6 implementation: Application startup restores validated settings and
   later changes are persisted without affecting favorites, monitor mode,
-  coordinates, or departure data. Integration verification remains
-  outstanding.
-- Status: In progress — Commit 6 implemented; application verification pending
+  coordinates, or departure data.
+- Verification: Commit 6 manual verification passed all 20 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ### CL-114 — Per-station horizon expansion
 
@@ -286,8 +294,10 @@ follow-up work after that plan.
 - Commit 7 implementation: Added ephemeral station-ID expansion controls in
   Nearby and Favorites modes. Expanded groups use retained departures locally,
   cap the effective horizon at 90 minutes, and reset only for mode or station
-  membership changes. Manual verification remains pending.
-- Status: In progress — Commit 7 implemented; application verification pending
+  membership changes.
+- Verification: Commit 7 manual verification passed all 22 checks; Commit 8
+  regression review found no additional defect.
+- Status: Completed
 
 ## v1.2.0 — Multimodal Transport
 
