@@ -1,6 +1,22 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+
+interface PackageMetadata {
+  version: string
+}
+
+const packageMetadata = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as PackageMetadata
+
+function getBuildIdentifier(): string {
+  const buildSource = process.env.GITHUB_SHA?.trim() || process.env.VITE_BUILD_ID?.trim()
+  return buildSource === undefined || buildSource.length === 0
+    ? 'local'
+    : buildSource.slice(0, 7)
+}
 
 function normalizeBasePath(value: string): string {
   if (value === '/') {
@@ -17,6 +33,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
+    define: {
+      __APP_VERSION__: JSON.stringify(packageMetadata.version),
+      __BUILD_ID__: JSON.stringify(getBuildIdentifier()),
+    },
     build: {
       assetsInlineLimit: 0,
     },

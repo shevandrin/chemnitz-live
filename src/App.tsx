@@ -572,6 +572,10 @@ function App() {
           </div>
         )}
       </main>
+
+      <footer className="app-footer">
+        <p>v{__APP_VERSION__} · {__BUILD_ID__}</p>
+      </footer>
     </div>
   )
 }

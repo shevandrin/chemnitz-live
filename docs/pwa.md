@@ -69,6 +69,19 @@ versioned keys and validates values when reading them. Live departures are not
 presented as current while offline; existing network and error states remain
 authoritative.
 
+## Application version and build identifier
+
+The application displays its version and build identifier discreetly at the
+bottom of the interface. The version is read from `package.json`. Production
+builds in GitHub Actions use the first seven characters of `GITHUB_SHA`, so
+deployments from different commits receive different identifiers without
+manual UI changes. Local development and builds without commit metadata use
+`local` as the fallback identifier.
+
+This metadata is compile-time configuration only. It does not change the PWA
+update strategy, static asset precaching, offline shell behavior, or persisted
+favorites and mode preferences.
+
 ## Manual verification
 
 1. Run `npm run build` and inspect `dist/manifest.webmanifest`, `dist/sw.js`,

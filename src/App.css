@@ -483,14 +483,15 @@ input:focus-visible {
 }
 
 .app-footer {
-  padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--card-border);
+  padding: 0.35rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+  text-align: center;
 }
 
 .app-footer p {
   margin: 0;
   color: var(--secondary-text);
-  font-size: 0.75rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.03em;
 }
 
 .sr-only {
