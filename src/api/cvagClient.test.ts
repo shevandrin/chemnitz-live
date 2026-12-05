@@ -91,6 +91,14 @@ describe('CVAG client', () => {
               platform: null,
             },
             {
+              destination: 'Aue',
+              serviceType: 'CHEMNITZBAHN',
+              hasActualDeparture: true,
+              actualDeparture: 1_796_418_420_000,
+              line: 'C13',
+              platform: null,
+            },
+            {
               destination: 'Hutholz',
               serviceType: 'BUS',
               hasActualDeparture: false,
@@ -115,6 +123,10 @@ describe('CVAG client', () => {
         expect.objectContaining({
           transportMode: 'tram',
           timing: { kind: 'realtime', departureAt: 1_796_418_300_000 },
+        }),
+        expect.objectContaining({
+          line: 'C13',
+          transportMode: 'citybahn',
         }),
         expect.objectContaining({
           transportMode: 'bus',
@@ -149,6 +161,19 @@ describe('CVAG client', () => {
         now: 1,
       }),
     ).toThrow(CvagApiError)
+  })
+
+  it('rejects a departure with a missing service type', () => {
+    expect(() => validateDeparturesResponse({
+      now: 1_796_418_242_131,
+      stops: [{
+        destination: 'Zentrum',
+        hasActualDeparture: true,
+        actualDeparture: 1_796_418_300_000,
+        line: 'X',
+        platform: null,
+      }],
+    })).toThrow(CvagApiError)
   })
 
   it.each([429, 500, 503])('surfaces HTTP %s errors', async (status) => {

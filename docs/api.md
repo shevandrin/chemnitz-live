@@ -86,6 +86,24 @@ environment:
 The raw observations were made on 2026-12-04 and are not a guarantee of future
 response stability.
 
+### Verified transport classification
+
+Targeted departure requests to `CAG-75` and `CAG-131` on 2026-12-05 returned
+the following service types:
+
+- `BUS` for bus departures.
+- `TRAM` for tram departures.
+- `CHEMNITZBAHN` for City-Bahn departures, including lines `C11`, `C13`,
+  `C14`, and `C15` in the sampled responses.
+
+The client maps only these exact, case-insensitive service types to the
+transport indicators `B`, `T`, and `C`. Any other non-empty service type is
+mapped to `V` (`Unbekanntes Verkehrsmittel`). A missing service type makes the
+response structurally invalid and is rejected; it is not guessed as an
+unknown departure. The samples confirm the current rule but are not an
+exhaustive catalogue of future CVAG values. No line-based City-Bahn rule is
+used because the API provides the direct `CHEMNITZBAHN` value.
+
 ## Client access and proxy
 
 The tested CVAG response did not include `Access-Control-Allow-Origin`, so

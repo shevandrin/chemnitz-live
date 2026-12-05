@@ -1,8 +1,7 @@
 export type TransportMode =
   | 'bus'
   | 'tram'
-  | 'train'
-  | 'ferry'
+  | 'citybahn'
   | 'unknown'
 
 export type MonitorMode = 'nearby' | 'favorites'

@@ -205,13 +205,9 @@ function mapTransportMode(serviceType: string): TransportMode {
     case 'BUS':
       return 'bus'
     case 'TRAM':
-    case 'STRASSENBAHN':
       return 'tram'
-    case 'TRAIN':
-    case 'RAIL':
-      return 'train'
-    case 'FERRY':
-      return 'ferry'
+    case 'CHEMNITZBAHN':
+      return 'citybahn'
     default:
       return 'unknown'
   }

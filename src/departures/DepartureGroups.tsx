@@ -1,4 +1,4 @@
-import type { Station, TransportMode } from '../domain/models'
+import type { Station } from '../domain/models'
 import {
   filterDeparturesWithinNext30Minutes,
   formatDepartureTime,
@@ -8,6 +8,7 @@ import {
 } from '../domain/time'
 import { isDepartureGroupStale } from './freshness'
 import type { DepartureStationGroup } from './loader'
+import { getTransportIndicator } from './transport'
 
 export type DepartureViewState = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -17,36 +18,6 @@ interface DepartureGroupsProps {
   referenceNowMs: number
   favoriteIds: ReadonlySet<string>
   onToggleFavorite: (station: Station) => void
-}
-
-function transportModeLabel(mode: TransportMode): string {
-  switch (mode) {
-    case 'bus':
-      return 'Bus'
-    case 'tram':
-      return 'Straßenbahn'
-    case 'train':
-      return 'Zug'
-    case 'ferry':
-      return 'Fähre'
-    default:
-      return 'Verkehrsmittel unbekannt'
-  }
-}
-
-function transportModeIcon(mode: TransportMode): string {
-  switch (mode) {
-    case 'bus':
-      return '🚌'
-    case 'tram':
-      return '🚋'
-    case 'train':
-      return '🚆'
-    case 'ferry':
-      return '⛴️'
-    default:
-      return '•'
-  }
 }
 
 function DepartureRow({
@@ -69,6 +40,7 @@ function DepartureRow({
 
   const isRealtime = departure.timing.kind === 'realtime'
   const timingLabel = isRealtime ? 'Echtzeit bestätigt' : 'Planzeit – nicht bestätigt'
+  const transportIndicator = getTransportIndicator(departure.transportMode)
 
   return (
     <li className="departure-row">
@@ -77,11 +49,11 @@ function DepartureRow({
         <span>{departure.destination}</span>
         <span className="departure-meta">
           <span
-            className="departure-meta-icon"
+            className="transport-indicator"
             role="img"
-            aria-label={transportModeLabel(departure.transportMode)}
+            aria-label={transportIndicator.label}
           >
-            {transportModeIcon(departure.transportMode)}
+            {transportIndicator.letter}
           </span>
           <span
             className={`departure-meta-icon ${isRealtime ? 'timing-realtime' : 'timing-scheduled'}`}
