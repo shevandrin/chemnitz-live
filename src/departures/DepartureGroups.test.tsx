@@ -12,6 +12,7 @@ function group(
   return {
     station,
     departures: [],
+    retainedDepartures: [],
     status,
     error: status === 'error' ? new Error('test') : null,
     clockOffsetMs: 0,

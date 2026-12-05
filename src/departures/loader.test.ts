@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { CvagClient } from '../api/cvagClient'
 import type { Departure, Station } from '../domain/models'
+import { filterDeparturesWithinMinutes } from '../domain/time'
 import {
   createDepartureLoadController,
   loadDeparturesForStations,
@@ -47,6 +48,7 @@ describe('departure loading', () => {
         departure('late', stationId, now + 10 * 60_000),
         departure('past', stationId, now - 60_000),
         departure('too-late', stationId, now + 31 * 60_000),
+        departure('retained', stationId, now + 75 * 60_000),
         departure('early', stationId, now + 60_000),
         departure('unknown', stationId, null, 'unknown'),
         departure('scheduled', stationId, now + 5 * 60_000, 'scheduled'),
@@ -62,6 +64,13 @@ describe('departure loading', () => {
       'late',
     ])
     expect(group.departures[1].timing.kind).toBe('scheduled')
+    expect(group.retainedDepartures.map(({ id }) => id)).toEqual([
+      'early',
+      'scheduled',
+      'late',
+      'too-late',
+      'retained',
+    ])
   })
 
   it('limits concurrent requests and avoids duplicate station requests', async () => {
@@ -154,5 +163,23 @@ describe('departure loading', () => {
 
     expect(groups[0].station.displayName).toBe('Gespeicherte Haltestelle')
     expect(groups[0].departures).toHaveLength(1)
+  })
+
+  it('re-filters retained departures locally without another API request', async () => {
+    const getDepartures = vi.fn(async (stationId: string) => ({
+      now,
+      departures: [
+        departure('within-default', stationId, now + 30 * 60_000),
+        departure('within-extended', stationId, now + 60 * 60_000),
+      ],
+    }))
+    const client = clientFor(getDepartures)
+    const [group] = await loadDeparturesForStations(client, [stations[0]])
+
+    expect(group.departures.map(({ id }) => id)).toEqual(['within-default'])
+    expect(
+      filterDeparturesWithinMinutes(group.retainedDepartures, now, 60).map(({ id }) => id),
+    ).toEqual(['within-default', 'within-extended'])
+    expect(getDepartures).toHaveBeenCalledOnce()
   })
 })

@@ -206,6 +206,9 @@ follow-up work after that plan.
   data through approximately 35–58 minutes. Counts did not increase after
   60 minutes, so 90-minute coverage is not verified. See the detailed sample
   in [`docs/api.md`](./api.md).
+- Commit 4 implementation: The loader retains validated future departures in
+  memory through 90 minutes while preserving the existing 30-minute display
+  list. Application integration and verification remain outstanding.
 - Status: Planned
 
 ### CL-112 — Compact settings panel

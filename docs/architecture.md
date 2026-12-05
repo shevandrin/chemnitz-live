@@ -83,6 +83,12 @@ The existing favorites and mode data remain in their existing separate keys:
 mode: 'nearby' | 'favorites'
 ```
 
+Departure station groups retain validated, non-persisted departures in memory
+through the maximum effective 90-minute horizon separately from the current
+display list. Existing consumers continue to render the default 30-minute
+list; later settings and station expansion can re-filter retained data locally
+without another API request.
+
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back
 safely. Restoring `favorites` mode must not trigger geolocation.

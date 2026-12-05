@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Departure } from './models'
 import {
   calculateServerClockOffset,
+  filterDeparturesWithinMinutes,
   filterDeparturesWithinNext30Minutes,
   formatDepartureTime,
   formatRemainingTime,
@@ -79,6 +80,48 @@ describe('time utilities', () => {
     expect(
       filterDeparturesWithinNext30Minutes(departures, nowMs).map(({ id }) => id),
     ).toEqual(['now', 'window-end'])
+  })
+
+  it('supports every global horizon and includes exact boundaries', () => {
+    const departures = [
+      departure('at-15', nowMs + 15 * minuteMs),
+      departure('at-30', nowMs + 30 * minuteMs),
+      departure('at-45', nowMs + 45 * minuteMs),
+      departure('at-60', nowMs + 60 * minuteMs),
+      departure('at-75', nowMs + 75 * minuteMs),
+      departure('at-90', nowMs + 90 * minuteMs),
+      departure('after-max', nowMs + 91 * minuteMs),
+    ]
+
+    expect([15, 30, 45, 60].map((horizon) =>
+      filterDeparturesWithinMinutes(departures, nowMs, horizon).map(({ id }) => id),
+    )).toEqual([
+      ['at-15'],
+      ['at-15', 'at-30'],
+      ['at-15', 'at-30', 'at-45'],
+      ['at-15', 'at-30', 'at-45', 'at-60'],
+    ])
+
+    expect(filterDeparturesWithinMinutes(departures, nowMs, 75).map(({ id }) => id)).toEqual([
+      'at-15',
+      'at-30',
+      'at-45',
+      'at-60',
+      'at-75',
+    ])
+    expect(filterDeparturesWithinMinutes(departures, nowMs, 90).map(({ id }) => id)).toEqual([
+      'at-15',
+      'at-30',
+      'at-45',
+      'at-60',
+      'at-75',
+      'at-90',
+    ])
+  })
+
+  it('rejects horizons outside the effective 90-minute maximum', () => {
+    expect(() => filterDeparturesWithinMinutes([], nowMs, 0)).toThrow(RangeError)
+    expect(() => filterDeparturesWithinMinutes([], nowMs, 91)).toThrow(RangeError)
   })
 
   it('sorts timestamped departures chronologically without mutating input', () => {
