@@ -6,6 +6,14 @@ export type TransportMode =
 
 export type MonitorMode = 'nearby' | 'favorites'
 
+export type NearbySearchMode = 'automatic' | 'manual'
+
+export interface AppSettings {
+  nearbySearchMode: NearbySearchMode
+  nearbyRadiusMeters: number
+  departureHorizonMinutes: 15 | 30 | 45 | 60
+}
+
 export interface Station {
   id: string
   displayName: string

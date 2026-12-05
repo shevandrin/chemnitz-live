@@ -128,18 +128,21 @@ presented as confirmed real-time information.
 
 ### Horizon recommendation
 
-The proposed 15–90 minute global setting and a maximum effective 120-minute
-per-station display are not yet verified as consistently deliverable by CVAG.
-The 15-, 30-, and 45-minute ranges are supported by this sample. A 60-minute
-setting is partially supported by the two central stations but not by the
-less-served station. The 75-, 90-, and 120-minute ranges should remain
-available-data-dependent and must not be described as guaranteed coverage.
+The product requirements now define global horizons of 15, 30, 45, and 60
+minutes, with 30 minutes as the default. A station can be expanded by 30
+minutes beyond the selected global horizon, with a maximum effective horizon
+of 90 minutes. The sample supports implementing these display controls with
+availability-dependent results: the client must display only departures
+returned by CVAG and must not imply that the configured period is guaranteed.
 
-CL-111 and CL-114 therefore remain blocked pending broader, repeated evidence
-from the endpoint. If implementation proceeds after product approval, the
-client must display only returned departures, retain the documented timing
-distinction, and avoid additional requests solely to fill an unsupported
-horizon.
+The observed response horizon is not treated as a documented API limit. The
+sample reached approximately 35–58 minutes, and its counts plateaued after
+60 minutes, but this does not establish a provider guarantee or explain
+whether the response is limited by count, timetable availability, or another
+constraint. CL-111 and CL-114 may proceed with these limitations documented.
+The per-station control must be shown only when additional returned
+departures are available, and expanding or collapsing it must not trigger an
+API request.
 
 ### Verified transport classification
 

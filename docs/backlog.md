@@ -10,9 +10,10 @@ follow-up work after that plan.
 
 - CVAG currently does not provide station coordinates. The application must
   not calculate or display fictional distances or distance-based ordering.
-- The available CVAG departure horizon must be verified before implementing
-  longer time ranges. Do not assume that requesting a longer range is
-  supported by the API.
+- The available CVAG departure horizon must be treated as availability data,
+  not a guaranteed provider limit. The client must display only departures
+  returned by the API and must not assume that a longer configured range
+  guarantees additional data.
 - Transport type classification must be based on verified API responses. The
   `B`, `T`, `C`, and `V` indicators must not be assigned from unsupported
   assumptions about line names.
@@ -179,13 +180,16 @@ follow-up work after that plan.
 ### CL-111 — Configurable departure horizon
 
 - Category: Personalization / Departure display
-- Description: Let users choose the departure horizon after verifying that the
-  CVAG endpoint and Worker support longer ranges.
+- Description: Let users choose a 15-, 30-, 45-, or 60-minute departure
+  horizon after the CVAG response investigation, while treating longer data
+  availability as conditional.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
-  - The supported horizon is established from verified API behavior.
-  - The client never claims a longer range than the API can provide.
+  - The supported display values are 15, 30, 45, and 60 minutes, with 30
+    minutes as the default.
+  - The client displays only returned departures and never claims that the
+    configured period is guaranteed by CVAG.
   - Filtering, sorting, countdowns, and stale-data handling remain correct.
   - The default 30-minute horizon remains available.
 - Technical dependencies: CVAG investigation, Worker validation, domain time
@@ -196,7 +200,7 @@ follow-up work after that plan.
   data through approximately 35–58 minutes. Counts did not increase after
   60 minutes, so 90-minute coverage is not verified. See the detailed sample
   in [`docs/api.md`](./api.md).
-- Status: Blocked
+- Status: Planned
 
 ### CL-112 — Compact settings panel
 
@@ -235,21 +239,24 @@ follow-up work after that plan.
 
 - Category: Departure display / Personalization
 - Description: Allow an individual station to expand its display horizon by
-  30 minutes without changing the global default.
+  30 minutes without changing the global default, up to a maximum effective
+  horizon of 90 minutes.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
   - The action is available per station and has an accessible state.
+  - The control is shown only when additional returned departures are
+    available within the extended horizon.
+  - Expanding or collapsing does not trigger an API request.
   - Only supported API data is displayed; no fabricated departures appear.
   - Request budget and refresh behavior remain bounded.
   - Expansion can be reset and does not affect other stations.
-- Technical dependencies: CL-111, station-group state, API horizon evidence,
-  and refresh budget review.
-- Commit 1 investigation (2026-12-05): The proposed 120-minute effective
-  horizon is not verified. The endpoint sample did not establish reliable
-  coverage beyond approximately 58 minutes, so expansion remains blocked and
-  must not fabricate or imply unavailable departures.
-- Status: Blocked
+- Technical dependencies: CL-111, station-group state, documented API
+  availability limitations, and refresh budget review.
+- Commit 1 investigation (2026-12-05): The endpoint sample did not establish
+  a guaranteed response horizon. Implementation may proceed by displaying only
+  returned data and keeping expansion request-free.
+- Status: Planned
 
 ## v1.2.0 — Multimodal Transport
 
