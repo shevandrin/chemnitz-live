@@ -422,6 +422,26 @@ input:focus-visible {
   list-style: none;
 }
 
+.platform-group + .platform-group {
+  border-top: 1px solid rgba(152, 114, 59, 0.32);
+}
+
+.platform-group h4 {
+  margin: 0;
+  padding: 0.5rem 0.65rem 0.25rem;
+  border-bottom: 1px solid rgba(152, 114, 59, 0.32);
+  color: var(--led-secondary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.platform-group .departure-list {
+  padding-top: 0;
+}
+
 .departure-row {
   padding: 0.65rem 0;
   border-top: 1px solid rgba(152, 114, 59, 0.32);
