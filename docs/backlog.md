@@ -65,14 +65,17 @@ follow-up work after that plan.
 - Technical dependencies: Deployed GitHub Pages frontend, iPhone/Safari,
   installed PWA, browser developer tools, and `docs/pwa.md`.
 - Latest verification:
-  - The installed iPhone PWA updated successfully without reinstallation.
-  - The new application version and build identifier were visible and the
-    build identifier matched the deployed commit.
-  - Favorites, selected mode, and offline functionality were preserved.
-  - No update notification appeared during this verification.
-  - The `Später` and `Jetzt aktualisieren` actions were not exercised because
-    no notification was displayed.
-  - The observed delay and its root cause remain unconfirmed.
+  - Update detection and the `Neue Version verfügbar` notification were
+    observed in the installed iPhone PWA.
+  - Selecting `Später` dismissed the notification without reloading the
+    application, and the build identifier remained unchanged.
+  - After all controlled clients were closed through the iOS app switcher, the
+    next launch displayed the new build identifier. This is consistent with
+    natural service-worker activation after controlled clients close.
+  - The new build identifier matched the deployed commit. Favorites, selected
+    mode, and offline functionality were preserved.
+  - Explicit activation through `Jetzt aktualisieren` remains untested.
+  - The original update delay has no confirmed root cause.
 - Status: Pending verification
 
 ### CL-101 — Replace transport icons with letter indicators

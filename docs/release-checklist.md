@@ -20,10 +20,15 @@
 - [ ] Doto 400/700 WOFF2 assets and `src/assets/fonts/OFL.txt` are present;
       fonts are precached.
 - [ ] `sw.js` contains no runtime caching rule or live API URL.
-- [ ] Installed app update uses the prompt flow and does not clear favorites
+- [x] Installed app update uses the prompt flow and does not clear favorites
       or the persisted mode.
-- [ ] When a waiting worker is available, verify that `Neue Version verfügbar`
-      appears and test both `Später` and `Jetzt aktualisieren`.
+- [x] Update detection and `Neue Version verfügbar` notification display are
+      verified in the installed iPhone PWA.
+- [x] `Später` dismisses the notification without reloading the application.
+- [x] Closing all controlled clients allows natural service-worker activation;
+      the next launch displays the new build identifier.
+- [ ] `Jetzt aktualisieren` explicitly activates the waiting worker and reloads
+      the application.
 
 ## Browser and responsive checks
 

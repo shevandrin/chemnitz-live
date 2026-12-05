@@ -68,13 +68,18 @@ visible waiting-worker prompt. iOS standalone PWAs may still defer lifecycle
 events or network checks while suspended; this remains a platform limitation
 until verified through repeated deployments on the target iOS versions.
 
-The latest manual verification confirmed that the installed PWA eventually
-updated without reinstallation. The displayed version and build identifier
-matched the deployed commit, favorites and the selected mode were preserved,
-and the offline shell remained usable. No update notification appeared, so the
-`Später` dismissal and `Jetzt aktualisieren` confirmation paths remain
-untested. The delay observed before the update became available has no
-confirmed root cause.
+The latest manual verification confirmed update detection and display of the
+`Neue Version verfügbar` notification in the installed iPhone PWA. Selecting
+`Später` dismissed the notification without reloading the application, and the
+build identifier remained unchanged. After the application was completely
+closed through the iOS app switcher, the next launch displayed the new build
+identifier. This is consistent with natural service-worker activation after
+all controlled clients have closed.
+
+The new build identifier matched the deployed commit, favorites and the
+selected mode were preserved, and the offline shell remained usable. Explicit
+activation through `Jetzt aktualisieren` has not yet been tested. The delay
+observed before the update became available has no confirmed root cause.
 
 The app can open offline after a successful online visit. Favorites and the
 last selected mode continue to come from `localStorage`. Service-worker
