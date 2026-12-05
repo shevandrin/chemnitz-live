@@ -11,8 +11,7 @@ selects that URL through `VITE_API_BASE_URL`.
 
 ## Current status
 
-The v1.0.0 release candidate and release checklist are complete; stable
-publication remains pending the separate tag and GitHub Release actions. The repository
+The stable v1.0.0 release is published. The repository
 contains the React
 application, CVAG transport boundary, nearby and favorites flows, refresh
 lifecycle, accessible LED departure-board UI, and installable PWA metadata.
@@ -22,6 +21,10 @@ incremental delivery plan are in the [`docs/`](docs/) directory.
 Production frontend: <https://shevandrin.github.io/chemnitz-live/>
 
 Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
+
+The next development milestone is v1.1.0 — Personalization.
 
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG

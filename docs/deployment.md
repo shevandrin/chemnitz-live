@@ -79,9 +79,9 @@ or **Install** from the browser menu.
 
 ## Release and rollback
 
-Complete [`docs/release-checklist.md`](release-checklist.md) before publishing
-v1.0.0. The version is recorded in `package.json` and `package-lock.json`; do
-not create Git tags or GitHub Releases without explicit approval.
+The v1.0.0 release checklist is complete and the release is published at
+<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>. The version
+remains recorded as `1.0.0` in `package.json` and `package-lock.json`.
 
 A frontend rollback can republish a previously verified `dist/` artifact or
 revert `main` to a known-good commit and rerun the workflow. The Cloudflare

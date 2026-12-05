@@ -96,15 +96,28 @@ Status labels used below:
 - [x] Passed — current successful deployment commit is identified in
       `docs/deployment.md`.
 - [x] Passed — the release owner approved the v1.0.0 release and accepted the
-      documented external API and development-tooling risks. Tag and GitHub
-      Release creation remain separate authorized actions.
+      documented external API and development-tooling risks. The GitHub
+      Release has been published.
+
+## Publication status
+
+v1.0.0 has been officially published:
+
+<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
+
+The deployed frontend and API proxy remain:
+
+- <https://shevandrin.github.io/chemnitz-live/>
+- <https://chemnitz-live-api.shevandrin.workers.dev>
+
+The release checklist is complete. Future work continues under the v1.1.0
+Personalization milestone in [`docs/roadmap.md`](roadmap.md).
 
 ## Current release decision
 
 Automated checks, production artifact validation, targeted production smoke
 checks, all CL-102 manual verification, and the CL-104/CL-115 installed
 iPhone PWA verification are complete. The release owner accepted the
-documented external risks. The release is GO for v1.0.0 publication; tag and
-GitHub Release creation remain separate actions and are not performed by this
-review.
+documented external risks. v1.0.0 is released; the documented CVAG API risks
+and development-tooling audit findings remain applicable after publication.
 

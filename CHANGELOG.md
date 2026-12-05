@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.0.0] - Released
 
 ### Added
 
@@ -42,6 +42,9 @@
 - CL-102 final manual verification is complete.
 - The release owner accepted the documented CVAG API and development-tooling
   risks.
-- v1.0.0 is ready for publication. Tagging and GitHub Release publication are
-  intentionally separate release-owner actions.
+- v1.0.0 publication and GitHub Release creation are complete.
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
+
+The next planned milestone is v1.1.0 — Personalization.
 

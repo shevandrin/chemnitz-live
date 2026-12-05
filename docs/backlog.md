@@ -137,7 +137,8 @@ follow-up work after that plan.
     notes.
 - Technical dependencies: CL-100, CL-101, CL-102, GitHub Pages, Cloudflare
   Worker, and release approval.
-- Status: Ready for release
+- Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
+- Status: Completed
 
 ### CL-115 — Display application version and build identifier
 

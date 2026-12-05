@@ -6,15 +6,17 @@ planned product direction, not completed functionality. Every item remains
 subject to the free-tier, privacy, and API constraints in
 [`docs/backlog.md`](./backlog.md).
 
-## v1.0.0 — Stable Release
+## v1.0.0 — Stable Release — Released
 
-- Fix the non-functional Add Favorite (+) button.
-- Replace transport icons with consistent monochrome letter indicators:
+- [x] Fix the non-functional Add Favorite (+) button.
+- [x] Replace transport icons with consistent monochrome letter indicators:
   `B` (Bus), `T` (Tram), `C` (City-Bahn), and `V` (unknown transport type).
-- Complete manual release verification.
-- Publish the first stable release.
+- [x] Complete manual release verification.
+- [x] Publish the first stable release.
 
-## v1.1.0 — Personalization
+Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
+
+## v1.1.0 — Personalization — Next development milestone
 
 - Make the nearby station search area configurable.
 - Make the departure time horizon configurable.
