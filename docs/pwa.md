@@ -43,6 +43,12 @@ PWA registration checks for updates on application startup and when the page
 returns to the foreground. Foreground checks are throttled to once per 60
 seconds and failures, including offline failures, are ignored gracefully.
 
+The startup and foreground checks only ask the active registration to check for
+an update. They do not activate a waiting worker or reload the page. Activation
+and reload occur only after the user selects `Jetzt aktualisieren`. Therefore,
+if no waiting worker is detected during a verification session, the absence of
+the update notification is expected and does not test the confirmation flow.
+
 When a waiting service worker is detected, the application displays a concise
 German notification with `Neue Version verfügbar`, `Jetzt aktualisieren`, and
 `Später`. `Jetzt aktualisieren` activates the waiting worker and reloads the
@@ -61,6 +67,14 @@ The current implementation adds explicit startup and foreground checks and a
 visible waiting-worker prompt. iOS standalone PWAs may still defer lifecycle
 events or network checks while suspended; this remains a platform limitation
 until verified through repeated deployments on the target iOS versions.
+
+The latest manual verification confirmed that the installed PWA eventually
+updated without reinstallation. The displayed version and build identifier
+matched the deployed commit, favorites and the selected mode were preserved,
+and the offline shell remained usable. No update notification appeared, so the
+`Später` dismissal and `Jetzt aktualisieren` confirmation paths remain
+untested. The delay observed before the update became available has no
+confirmed root cause.
 
 The app can open offline after a successful online visit. Favorites and the
 last selected mode continue to come from `localStorage`. Service-worker

@@ -64,7 +64,16 @@ follow-up work after that plan.
   - Favorites and other localStorage data remain intact during updates.
 - Technical dependencies: Deployed GitHub Pages frontend, iPhone/Safari,
   installed PWA, browser developer tools, and `docs/pwa.md`.
-- Status: Implementation complete — manual verification pending
+- Latest verification:
+  - The installed iPhone PWA updated successfully without reinstallation.
+  - The new application version and build identifier were visible and the
+    build identifier matched the deployed commit.
+  - Favorites, selected mode, and offline functionality were preserved.
+  - No update notification appeared during this verification.
+  - The `Später` and `Jetzt aktualisieren` actions were not exercised because
+    no notification was displayed.
+  - The observed delay and its root cause remain unconfirmed.
+- Status: Pending verification
 
 ### CL-101 — Replace transport icons with letter indicators
 
@@ -135,7 +144,7 @@ follow-up work after that plan.
   - No sensitive deployment information is exposed.
 - Technical dependencies: Release/versioning convention, CI build metadata,
   PWA update investigation (CL-104), and accessible UI placement.
-- Status: Implementation complete — manual verification pending
+- Status: Completed
 
 ## v1.1.0 — Personalization
 

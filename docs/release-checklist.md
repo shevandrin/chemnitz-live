@@ -13,8 +13,8 @@
 
 ## Production artifact and PWA
 
-- [ ] `dist/index.html`, `manifest.webmanifest`, `sw.js`, `registerSW.js`, and
-      all five PNG icons exist.
+- [ ] `dist/index.html`, `manifest.webmanifest`, `sw.js`, and all five PNG
+      icons exist.
 - [ ] Manifest `start_url` and `scope` are `/chemnitz-live/`.
 - [ ] Service-worker scope and registration use the project path.
 - [ ] Doto 400/700 WOFF2 assets and `src/assets/fonts/OFL.txt` are present;
@@ -22,6 +22,8 @@
 - [ ] `sw.js` contains no runtime caching rule or live API URL.
 - [ ] Installed app update uses the prompt flow and does not clear favorites
       or the persisted mode.
+- [ ] When a waiting worker is available, verify that `Neue Version verfügbar`
+      appears and test both `Später` and `Jetzt aktualisieren`.
 
 ## Browser and responsive checks
 
