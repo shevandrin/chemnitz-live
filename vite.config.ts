@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'prompt',
+        injectRegister: false,
         includeAssets: [
           'favicon.png',
           'icons/apple-touch-icon.png',
