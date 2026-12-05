@@ -169,12 +169,18 @@ follow-up work after that plan.
 - Priority: Medium
 - Target version: v1.1.0
 - Acceptance criteria:
-  - The default remains 300 m with supported expansion through 500 and 1000 m.
+  - Automatic mode remains the default and searches 300 m, then 500 m, then
+    1000 m after successful empty responses only.
+  - Manual mode searches exactly once using the validated 100–1000 m radius
+    and never expands automatically.
   - User-selected values are validated and do not exceed Worker limits.
   - No station coordinates or fictional distances are displayed.
   - Preference restoration does not request geolocation unnecessarily.
 - Technical dependencies: Bounding-box utilities, Worker maximum extent,
   localStorage preference schema, and manual API verification.
+- Commit 3 implementation: Nearby search now accepts the validated search mode
+  and radius while preserving the previous automatic default. Application
+  integration and lifecycle verification remain outstanding.
 - Status: Planned
 
 ### CL-111 — Configurable departure horizon
