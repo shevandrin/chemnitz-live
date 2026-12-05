@@ -302,6 +302,29 @@ production verification.
   regression review found no additional defect.
 - Status: Completed
 
+## v1.1.1 — Platform Grouping
+
+### CL-116 — Group departures by platform
+
+- Category: Departure display / Data quality
+- Description: Group visible station departures by the optional platform value
+  returned by CVAG while preserving the existing flat list when platform data
+  is unavailable.
+- Priority: Medium
+- Target version: v1.1.1
+- Acceptance criteria:
+  - Grouping operates on already-filtered visible departures and does not make
+    API requests or mutate retained departure data.
+  - Missing platform values are placed in a separate final group only when at
+    least one valid platform is present.
+  - Platform identifiers are trimmed, preserved when unfamiliar, and sorted
+    naturally; departures remain chronological within each group.
+  - Every visible departure appears exactly once and no empty groups are
+    created.
+- Technical dependencies: Existing normalized `Departure.platform` field,
+  departure filtering, and future departure-board UI integration.
+- Status: In progress
+
 ## v1.2.0 — Multimodal Transport
 
 ### CL-120 — Research railway departure APIs
