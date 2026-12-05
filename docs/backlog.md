@@ -190,6 +190,12 @@ follow-up work after that plan.
   - The default 30-minute horizon remains available.
 - Technical dependencies: CVAG investigation, Worker validation, domain time
   utilities, and request-budget review.
+- Commit 1 investigation (2026-12-05): One targeted request each for
+  `CAG-131` (Zentralhaltestelle), `CAG-75` (Roter Turm), `CAG-18`
+  (Tschaikowskistr.), and `CAG-732` (Wüstenbrand, Kühlhaus) observed future
+  data through approximately 35–58 minutes. Counts did not increase after
+  60 minutes, so 90-minute coverage is not verified. See the detailed sample
+  in [`docs/api.md`](./api.md).
 - Status: Blocked
 
 ### CL-112 — Compact settings panel
@@ -239,6 +245,10 @@ follow-up work after that plan.
   - Expansion can be reset and does not affect other stations.
 - Technical dependencies: CL-111, station-group state, API horizon evidence,
   and refresh budget review.
+- Commit 1 investigation (2026-12-05): The proposed 120-minute effective
+  horizon is not verified. The endpoint sample did not establish reliable
+  coverage beyond approximately 58 minutes, so expansion remains blocked and
+  must not fabricate or imply unavailable departures.
 - Status: Blocked
 
 ## v1.2.0 — Multimodal Transport

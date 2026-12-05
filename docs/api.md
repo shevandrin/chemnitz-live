@@ -86,6 +86,61 @@ environment:
 The raw observations were made on 2026-12-04 and are not a guarantee of future
 response stability.
 
+## Departure horizon investigation (2026-12-05)
+
+As the first v1.1.0 personalization investigation, the departure endpoint was
+sampled once for four representative stations. The requests were made on
+2026-12-05 at approximately 17:48 CET. The `now` value from each response was
+used as the reference rather than the local request time. Counts include
+timestamped departures at or after the response's `now`; departures already in
+the past are excluded.
+
+| Station | Station name | Response `now` (CET) | Returned stops | Maximum future departure (CET) | Within 15 min | 30 min | 45 min | 60 min | 75 min | 90 min | 120 min |
+| --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `CAG-131` | Zentralhaltestelle | 17:48:52 | 53 | 18:45:30 (56.6 min) | 23 | 37 | 45 | 51 | 51 | 51 | 51 |
+| `CAG-75` | Roter Turm | 17:48:52 | 16 | 18:46:30 (57.6 min) | 7 | 10 | 14 | 15 | 15 | 15 | 15 |
+| `CAG-18` | Tschaikowskistr. | 17:48:52 | 6 | 18:23:30 (34.6 min) | 2 | 4 | 6 | 6 | 6 | 6 | 6 |
+| `CAG-732` | Wüstenbrand, Kühlhaus | 17:48:52 | 0 | No future departure | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The busy central stations returned more records and reached approximately
+56–58 minutes, while the less frequently served station returned six records
+ending at approximately 35 minutes. The empty response for `CAG-732` was a
+valid successful response, not an API error.
+
+The sample therefore does not demonstrate that the endpoint reliably provides
+departures through 90 or 120 minutes. Counts plateaued at 60 minutes and did
+not increase for the 75-, 90-, or 120-minute calculations. This is consistent
+with a response limited by a finite number of returned departures, timetable
+availability, or both. Four requests cannot distinguish those possibilities,
+and no undocumented horizon or count parameter was assumed or tested.
+
+The sampled future departures included both confirmed and unconfirmed timing:
+
+- `CAG-131`: 47 confirmed and 4 unconfirmed future departures.
+- `CAG-75`: 14 confirmed and 1 unconfirmed future departure.
+- `CAG-18`: 6 confirmed and 0 unconfirmed future departures.
+- `CAG-732`: no departures.
+
+Unconfirmed records still carried numeric `actualDeparture` values in these
+responses, but their timestamps remain scheduled candidates under the existing
+client interpretation. They were counted for horizon coverage but must not be
+presented as confirmed real-time information.
+
+### Horizon recommendation
+
+The proposed 15–90 minute global setting and a maximum effective 120-minute
+per-station display are not yet verified as consistently deliverable by CVAG.
+The 15-, 30-, and 45-minute ranges are supported by this sample. A 60-minute
+setting is partially supported by the two central stations but not by the
+less-served station. The 75-, 90-, and 120-minute ranges should remain
+available-data-dependent and must not be described as guaranteed coverage.
+
+CL-111 and CL-114 therefore remain blocked pending broader, repeated evidence
+from the endpoint. If implementation proceeds after product approval, the
+client must display only returned departures, retain the documented timing
+distinction, and avoid additional requests solely to fill an unsupported
+horizon.
+
 ### Verified transport classification
 
 Targeted departure requests to `CAG-75` and `CAG-131` on 2026-12-05 returned
