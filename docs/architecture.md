@@ -70,8 +70,12 @@ independently; malformed fields fall back to their own defaults. Coordinates,
 departure data, API responses, and station expansion state are never persisted.
 
 The settings panel is a controlled presentation component. Its expanded state
-is ephemeral, and opening or interacting with it does not own or trigger API,
-geolocation, refresh, or persistence operations.
+is ephemeral, and opening or interacting with it does not own or trigger API
+or geolocation operations. App-level settings changes are persisted through
+the versioned storage adapter. Search mode changes apply immediately; manual
+radius changes are debounced for approximately 400 ms and reuse the latest
+in-memory coordinates when available. Changing only the departure horizon
+re-filters retained data locally and does not trigger a request.
 
 The existing favorites and mode data remain in their existing separate keys:
 
@@ -89,9 +93,9 @@ mode: 'nearby' | 'favorites'
 
 Departure station groups retain validated, non-persisted departures in memory
 through the maximum effective 90-minute horizon separately from the current
-display list. Existing consumers continue to render the default 30-minute
-list; later settings and station expansion can re-filter retained data locally
-without another API request.
+display list. The application now re-filters retained data locally using the
+selected global horizon in both modes without another API request. Per-station
+expansion remains a later step.
 
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back

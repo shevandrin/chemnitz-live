@@ -181,7 +181,11 @@ follow-up work after that plan.
 - Commit 3 implementation: Nearby search now accepts the validated search mode
   and radius while preserving the previous automatic default. Application
   integration and lifecycle verification remain outstanding.
-- Status: Planned
+- Commit 6 implementation: Settings are restored and persisted through the
+  versioned storage helper and are applied to nearby search. Automatic mode
+  retains bounded expansion; manual mode performs one debounced search using
+  the selected radius. Integration verification remains outstanding.
+- Status: In progress — Commit 6 implemented; application verification pending
 
 ### CL-111 — Configurable departure horizon
 
@@ -209,7 +213,10 @@ follow-up work after that plan.
 - Commit 4 implementation: The loader retains validated future departures in
   memory through 90 minutes while preserving the existing 30-minute display
   list. Application integration and verification remain outstanding.
-- Status: Planned
+- Commit 6 implementation: The selected 15-, 30-, 45-, or 60-minute horizon
+  now filters retained departures locally in both monitor modes without extra
+  API requests. Integration verification remains outstanding.
+- Status: In progress — Commit 6 implemented; application verification pending
 
 ### CL-112 — Compact settings panel
 
@@ -230,7 +237,10 @@ follow-up work after that plan.
   German labels, native controls, conditional manual-radius visibility,
   keyboard-operable Escape closing, and no API side effects. Persistence and
   lifecycle integration remain outstanding.
-- Status: Planned
+- Commit 6 implementation: The panel is connected to the persisted settings
+  state while keeping its expanded state presentation-only. Network effects
+  are owned by the application lifecycle rather than the panel.
+- Status: In progress — Commit 6 implemented; application verification pending
 
 ### CL-113 — Persist personalization preferences
 
@@ -246,7 +256,11 @@ follow-up work after that plan.
   - Schema migration remains backward compatible with favorites and mode.
 - Technical dependencies: Existing storage adapter, CL-110, CL-111, and
   migration tests.
-- Status: Planned
+- Commit 6 implementation: Application startup restores validated settings and
+  later changes are persisted without affecting favorites, monitor mode,
+  coordinates, or departure data. Integration verification remains
+  outstanding.
+- Status: In progress — Commit 6 implemented; application verification pending
 
 ### CL-114 — Per-station horizon expansion
 

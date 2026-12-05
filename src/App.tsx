@@ -4,6 +4,7 @@ import { createCvagClient } from './api/cvagClient'
 import {
   createGeolocationAdapter,
   GeolocationAdapterError,
+  type LocationCoordinates,
 } from './geolocation/geolocation'
 import type { AppSettings, FavoriteStation, MonitorMode, Station } from './domain/models'
 import { createNearbySearchController } from './nearby/search'
@@ -14,14 +15,20 @@ import {
 import { DepartureGroups, type DepartureViewState } from './departures/DepartureGroups'
 import {
   addFavorite,
+  DEFAULT_APP_SETTINGS,
+  readAppSettings,
   readFavorites,
   readMonitorMode,
-  DEFAULT_APP_SETTINGS,
   removeFavorite,
+  writeAppSettings,
   writeMonitorMode,
 } from './storage/preferences'
 import { StationPicker } from './stations/StationPicker'
 import { SettingsPanel } from './settings/SettingsPanel'
+import {
+  createSettingsSearchLifecycle,
+  type SettingsSearchLifecycle,
+} from './settings/searchLifecycle'
 import {
   COUNTDOWN_INTERVAL_MS,
   DEPARTURE_POLL_INTERVAL_MS,
@@ -118,7 +125,7 @@ function App() {
   const [departureState, setDepartureState] = useState<DepartureViewState>('idle')
   const [displayNowMs, setDisplayNowMs] = useState(0)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [settings, setSettings] = useState<AppSettings>(() => ({ ...DEFAULT_APP_SETTINGS }))
+  const [settings, setSettings] = useState<AppSettings>(() => readAppSettings())
   const [settingsOpen, setSettingsOpen] = useState(false)
   const settingsButtonRef = useRef<HTMLButtonElement>(null)
   const requestVersion = useRef(0)
@@ -128,6 +135,9 @@ function App() {
   const nearbyStationsRef = useRef(nearbyStations)
   const favoritesRef = useRef(favorites)
   const modeRef = useRef(mode)
+  const settingsRef = useRef(settings)
+  const lastCoordinatesRef = useRef<LocationCoordinates | null>(null)
+  const settingsSearchLifecycle = useRef<SettingsSearchLifecycle | null>(null)
   const refreshInFlight = useRef(false)
   const backoffFailureCount = useRef(0)
   const automaticRefreshRef = useRef<() => void>(() => undefined)
@@ -143,6 +153,11 @@ function App() {
     favoritesRef.current = favorites
     modeRef.current = mode
   }, [favorites, mode, nearbyStations])
+
+  useEffect(() => {
+    settingsRef.current = settings
+    writeAppSettings(settings)
+  }, [settings])
 
   useEffect(() => {
     writeMonitorMode(mode)
@@ -243,7 +258,7 @@ function App() {
   )
 
   const loadNearbyStations = useCallback(
-    async (preserveDepartures = true) => {
+    async (preserveDepartures = true, useCachedCoordinates = false) => {
       clearPollTimer()
       const version = ++requestVersion.current
       nearbyController.current.cancel()
@@ -251,17 +266,24 @@ function App() {
       if (!preserveDepartures) {
         resetDepartureState()
       }
-      setNearbyState('loading-location')
+      const cachedCoordinates = useCachedCoordinates
+        ? lastCoordinatesRef.current
+        : null
+      setNearbyState(cachedCoordinates === null ? 'loading-location' : 'loading-stations')
 
       try {
-        const coordinates = await geolocation.getCurrentPosition()
+        const coordinates = cachedCoordinates ?? await geolocation.getCurrentPosition()
+        lastCoordinatesRef.current = coordinates
 
         if (version !== requestVersion.current) {
           return
         }
 
         setNearbyState('loading-stations')
-        const result = await nearbyController.current.search(coordinates)
+        const result = await nearbyController.current.search(
+          coordinates,
+          settingsRef.current,
+        )
 
         if (version !== requestVersion.current || result === null) {
           return
@@ -428,6 +450,27 @@ function App() {
   }, [cancelActiveRequests, loadFavoriteDepartures, mode])
 
   useEffect(() => {
+    return () => {
+      settingsSearchLifecycle.current?.dispose()
+      settingsSearchLifecycle.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (settingsSearchLifecycle.current === null) {
+      settingsSearchLifecycle.current = createSettingsSearchLifecycle({
+        initialSettings: settings,
+        isNearby: () => modeRef.current === 'nearby',
+        onSearch: () => {
+          void loadNearbyStations(true, true)
+        },
+      })
+    } else {
+      settingsSearchLifecycle.current.update(settings)
+    }
+  }, [loadNearbyStations, settings])
+
+  useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         lifecycle.current?.handleVisibilityChange()
@@ -475,6 +518,7 @@ function App() {
   }, [])
 
   const changeMode = useCallback((nextMode: MonitorMode) => {
+    settingsSearchLifecycle.current?.cancel()
     if (nextMode !== mode) {
       commitDepartureGroups([])
       setDepartureState('idle')
@@ -575,6 +619,7 @@ function App() {
                 groups={departureGroups}
                 state={departureState}
                 referenceNowMs={displayNowMs}
+                departureHorizonMinutes={settings.departureHorizonMinutes}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={(station) => favoriteIds.has(station.id)
                   ? removeStationFromFavorites(station.id)
@@ -595,6 +640,7 @@ function App() {
                 groups={departureGroups}
                 state={departureState}
                 referenceNowMs={displayNowMs}
+                departureHorizonMinutes={settings.departureHorizonMinutes}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={(station) => removeStationFromFavorites(station.id)}
               />

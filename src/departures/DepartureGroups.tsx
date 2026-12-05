@@ -1,6 +1,6 @@
 import type { Station } from '../domain/models'
 import {
-  filterDeparturesWithinNext30Minutes,
+  filterDeparturesWithinMinutes,
   formatDepartureTime,
   formatRemainingTime,
   getRemainingMinutes,
@@ -16,6 +16,7 @@ interface DepartureGroupsProps {
   groups: readonly DepartureStationGroup[]
   state: DepartureViewState
   referenceNowMs: number
+  departureHorizonMinutes: number
   favoriteIds: ReadonlySet<string>
   onToggleFavorite: (station: Station) => void
 }
@@ -79,6 +80,7 @@ export function DepartureGroups({
   groups,
   state,
   referenceNowMs,
+  departureHorizonMinutes,
   favoriteIds,
   onToggleFavorite,
 }: DepartureGroupsProps) {
@@ -100,9 +102,10 @@ export function DepartureGroups({
       {groups.map((group) => {
         const groupStale = isDepartureGroupStale(group, referenceNowMs)
         const visibleDepartures = sortDeparturesChronologically(
-          filterDeparturesWithinNext30Minutes(
-            group.departures,
+          filterDeparturesWithinMinutes(
+            group.retainedDepartures,
             referenceNowMs + (group.clockOffsetMs ?? 0),
+            departureHorizonMinutes,
           ),
         )
 
@@ -120,24 +123,24 @@ export function DepartureGroups({
                 <span aria-hidden="true">{favoriteIds.has(group.station.id) ? '★' : '☆'}</span>
               </button>
             </header>
-            {group.status === 'error' && group.departures.length === 0 && (
+            {group.status === 'error' && group.retainedDepartures.length === 0 && (
               <p role="alert">Abfahrten konnten nicht geladen werden</p>
             )}
-            {group.status === 'error' && group.departures.length > 0 && (
+            {group.status === 'error' && group.retainedDepartures.length > 0 && (
               <p className="stale-message" role="alert">
                 Aktualisierung fehlgeschlagen – gespeicherte Daten werden angezeigt
               </p>
             )}
-            {groupStale && group.status !== 'error' && group.departures.length > 0 && (
+            {groupStale && group.status !== 'error' && group.retainedDepartures.length > 0 && (
               <p className="stale-message">Daten möglicherweise veraltet</p>
             )}
             {group.status !== 'error' && visibleDepartures.length === 0 && (
               <div className="led-display led-display-empty">
-                <p role="status">Keine Abfahrten in den nächsten 30 Minuten</p>
+                <p role="status">Keine Abfahrten in den nächsten {departureHorizonMinutes} Minuten</p>
               </div>
             )}
-            {group.status === 'error' && group.departures.length > 0 && visibleDepartures.length === 0 && (
-              <p>Keine aktuellen Abfahrten in den nächsten 30 Minuten</p>
+            {group.status === 'error' && group.retainedDepartures.length > 0 && visibleDepartures.length === 0 && (
+              <p>Keine aktuellen Abfahrten in den nächsten {departureHorizonMinutes} Minuten</p>
             )}
             {visibleDepartures.length > 0 && (
               <div
