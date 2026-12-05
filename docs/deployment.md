@@ -84,10 +84,12 @@ The v1.0.0 release checklist is complete and the release is published at
 of the current application is now `1.1.0` in `package.json` and
 `package-lock.json`; the v1.0.0 references above remain historical.
 
-The v1.1.0 Personalization implementation is prepared for release but is not
-published yet. Its production build continues to use
+The v1.1.0 Personalization implementation was published on 2026-12-05. Its
+production build continues to use
 `VITE_BASE_PATH=/chemnitz-live/` and the existing public Worker URL. No Worker
-deployment is required for this frontend-only release preparation.
+deployment was required for this frontend-only release.
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 Existing `chemnitz-live:favorites:v1` and `chemnitz-live:mode:v1` localStorage
 keys remain unchanged. Missing personalization settings use the documented

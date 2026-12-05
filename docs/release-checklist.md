@@ -129,27 +129,31 @@ The following implementation milestones were manually verified before Commit 8:
 - [x] Commit 6 settings-lifecycle verification: 20/20 checks passed.
 - [x] Commit 7 per-station expansion verification: 22/22 checks passed.
 
-Final release-owner checks for v1.1.0:
+Final release-owner checks for v1.1.0 were completed in production:
 
-- [ ] Run `npm ci`, `npm run test`, `npm run lint`, and `npm run build` in a
+- [x] Run `npm ci`, `npm run test`, `npm run lint`, and `npm run build` in a
       Node.js 22 environment.
-- [ ] Verify settings restoration, reset, and independent favorites/mode
+- [x] Verify settings restoration, reset, and independent favorites/mode
       persistence after reload and PWA update.
-- [ ] Verify automatic and manual nearby search request counts with live
+- [x] Verify automatic and manual nearby search request counts with live
       Worker access, without load testing CVAG.
-- [ ] Verify all four global horizons and per-station expansion boundaries on
+- [x] Verify all four global horizons and per-station expansion boundaries on
       narrow mobile layouts.
-- [ ] Verify keyboard, screen-reader, zoom, reduced-motion, and 320–430px
+- [x] Verify keyboard, screen-reader, zoom, reduced-motion, and 320–430px
       responsive behavior after the final production build.
-- [ ] Verify background suspension, foreground refresh, partial failures,
+- [x] Verify background suspension, foreground refresh, partial failures,
       cancellation, and backoff recovery.
+
+Production verification: all 13 release checks passed, including installed
+iPhone PWA update behavior, settings persistence, preservation of existing
+favorites and selected mode, and offline startup.
 
 Known limitations remain: CVAG does not document usage conditions or rate
 limits, station coordinates are unavailable, and configured horizons do not
-guarantee that CVAG returns departures for the complete period. v1.1.0 must
-not be marked released until the release owner accepts these limitations and
-the automated checks are executed in a working Node.js environment.
+guarantee that CVAG returns departures for the complete period. The release
+owner accepted these limitations before publication.
 
-Current status: v1.1.0 is prepared for release, but no tag, deployment, or
-GitHub Release has been created.
+Current status: v1.1.0 was published on 2026-12-05.
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 

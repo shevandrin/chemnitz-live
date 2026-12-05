@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] - Prepared for release
+## [1.1.0] - 2026-12-05
 
 ### Added
 
@@ -35,8 +35,8 @@
 
 ### Release status
 
-v1.1.0 is prepared for release but has not been published. The v1.0.0 entry
-below remains the historical stable release record.
+v1.1.0 was published on 2026-12-05. The v1.0.0 entry below remains the
+historical stable release record.
 
 ## [1.0.0] - Released
 
@@ -84,5 +84,7 @@ below remains the historical stable release record.
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-The next planned milestone is v1.1.0 — Personalization.
+The next planned milestone is v1.2.0 — Multimodal Transport.
+
+GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 

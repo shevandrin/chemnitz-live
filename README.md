@@ -24,10 +24,12 @@ Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-The v1.1.0 personalization implementation is complete and release preparation
-is the next step. It provides configurable nearby search, configurable
-departure horizons, persisted settings, and request-free per-station horizon
-expansion. CVAG availability limitations remain documented in
+Latest release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
+
+Chemnitz Live v1.1.0 — Personalization was released on 2026-12-05. It provides
+configurable nearby search, configurable departure horizons, persisted settings,
+and request-free per-station horizon expansion. CVAG availability limitations
+remain documented in
 [`docs/api.md`](docs/api.md).
 
 The frontend is a static GitHub Pages application. The Worker is deployed

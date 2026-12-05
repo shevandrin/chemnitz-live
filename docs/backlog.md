@@ -161,6 +161,9 @@ follow-up work after that plan.
 
 ## v1.1.0 — Personalization
 
+Released on 2026-12-05. CL-110 through CL-114 remain Completed following
+production verification.
+
 ### CL-110 — Configurable nearby search area
 
 - Category: Personalization / Nearby search

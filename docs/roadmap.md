@@ -16,7 +16,7 @@ subject to the free-tier, privacy, and API constraints in
 
 Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-## v1.1.0 — Personalization — Implementation complete, release preparation pending
+## v1.1.0 — Personalization — Released 2026-12-05
 
 - [x] Make the nearby station search area configurable.
 - [x] Make the departure time horizon configurable.
@@ -25,10 +25,11 @@ Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 - [x] Allow users to expand the departure horizon for an individual station by
   30 minutes.
 
-The milestone is not released yet. Commit 9 covers version preparation,
-release notes, and final publication checks.
+Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
-## v1.2.0 — Multimodal Transport
+All v1.1.0 implementation and production verification checks are complete.
+
+## v1.2.0 — Multimodal Transport — Next planned milestone
 
 - Research available railway departure APIs.
 - Evaluate free access, usage conditions, and rate limits.
