@@ -11,8 +11,8 @@ selects that URL through `VITE_API_BASE_URL`.
 
 ## Current status
 
-The v1.0.0 release candidate is prepared; stable publication remains pending
-the remaining release checklist and the known Add Favorite fix. The repository
+The v1.0.0 release candidate and release checklist are complete; stable
+publication remains pending the separate tag and GitHub Release actions. The repository
 contains the React
 application, CVAG transport boundary, nearby and favorites flows, refresh
 lifecycle, accessible LED departure-board UI, and installable PWA metadata.
@@ -64,7 +64,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — proposed release history
+- [`CHANGELOG.md`](CHANGELOG.md) — v1.0.0 release notes and release history
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog

@@ -1,111 +1,113 @@
-# CI und GitHub Pages
+# CI and GitHub Pages
 
 ## Workflow
 
-Die Workflow-Datei [`.github/workflows/ci-pages.yml`](../.github/workflows/ci-pages.yml)
-läuft bei Pull Requests nach `main`, bei Pushes nach `main` und per manuellem
-`workflow_dispatch`. Jeder Lauf installiert mit `npm ci`, führt Linting, Tests
-und den Produktions-Build aus und prüft anschließend die erwarteten Pages-
-Artefakte.
+The [`.github/workflows/ci-pages.yml`](../.github/workflows/ci-pages.yml)
+workflow runs for pull requests targeting `main`, pushes to `main`, and
+manual `workflow_dispatch` runs. Every validation run executes `npm ci`, lint,
+tests, the production build, and static Pages-artifact checks.
 
-Nur ein erfolgreicher Lauf auf `main` darf deployen. Pull Requests validieren
-den Build, veröffentlichen aber nichts. Ein manueller Lauf muss mit dem Branch
-`main` gestartet werden. Die Deployment-Job-Bedingung verhindert Deployments
-von anderen Branches. Die Concurrency-Gruppe bricht ältere konkurrierende
-Pages-Läufe ab.
+Only a successful validation job on `main` can deploy. Pull requests validate
+the build but do not deploy. A manual deployment must be started for the
+`main` branch. Deployment concurrency cancels older conflicting Pages runs.
 
-Der Workflow verwendet Node.js 22 LTS, npm-Cache über `actions/setup-node`,
-`actions/upload-pages-artifact` und `actions/deploy-pages`. In der
-Produktionsphase werden gesetzt:
+The workflow uses Node.js 22 LTS, npm dependency caching, and the official
+GitHub Pages artifact and deployment actions. The production build sets:
 
 ```text
 VITE_API_BASE_URL=https://chemnitz-live-api.shevandrin.workers.dev
 VITE_BASE_PATH=/chemnitz-live/
 ```
 
-Die API-Adresse ist öffentliche Frontend-Konfiguration und kein Secret.
+The API address is public frontend configuration, not a secret. GitHub Actions
+provides `GITHUB_SHA`; the build embeds its first seven characters as the
+displayed build identifier.
 
-## Einmalige Repository-Einstellungen
+## One-time repository settings
 
-1. Repository **Settings → Pages** öffnen.
-2. Unter **Build and deployment** als Source **GitHub Actions** auswählen.
-3. Prüfen, dass der Standardbranch `main` heißt und der Workflow Zugriff auf
-   das Repository und die Pages-Umgebung hat.
-4. Den ersten Workflow manuell mit `main` starten oder nach einem Push auf
-   `main` abwarten.
+1. Open repository **Settings → Pages**.
+2. Select **GitHub Actions** as the **Build and deployment** source.
+3. Confirm that the default branch is `main` and that the workflow can access
+   the repository and the `github-pages` environment.
+4. Start the first workflow manually for `main`, or wait for a push to `main`.
 
-Der Workflow benötigt keine Secrets, Datenbank oder Worker-Credentials. Die
-Cloudflare-Worker-Bereitstellung bleibt ein separater manueller Prozess.
+The workflow requires no secrets, database, or Worker credentials. Cloudflare
+Worker deployment remains a separate manual process.
 
-## Produktionsprüfung
+## Production verification
 
-Die erwartete Adresse ist:
+The expected frontend address is:
 
 <https://shevandrin.github.io/chemnitz-live/>
 
-Nach einem erfolgreichen Deployment prüfen:
+The current successful Pages deployment was produced by CI run `47539879089`
+from commit
+`6ae926e765f5e61ec08eb78a6381fcdb3e780347` on `main`. The deployed footer
+shows the corresponding short identifier `6ae926e`.
 
-- Startseite, JavaScript und CSS laden unter `/chemnitz-live/`.
-- `manifest.webmanifest`, `sw.js`, `registerSW.js` und die Icons laden mit
-  HTTP 200.
-- Das Manifest enthält `/chemnitz-live/` als `start_url` und `scope`.
-- DevTools **Application** zeigt Manifest und registrierten Service Worker.
-- Der Network-Tab zeigt Requests an den bestehenden Worker für Live-Daten.
-- Der Service Worker enthält keine Runtime-Caching-Regel für Worker- oder
-  CVAG-Antworten.
-- Nach einem Online-Aufruf kann die Shell offline geöffnet werden; offline
-  werden Abfahrten nicht als aktuell ausgegeben.
-- Favoriten und Modus bleiben nach einem Reload erhalten.
+After a successful deployment, verify:
 
-Für iOS Safari die Seite öffnen, **Teilen → Zum Home-Bildschirm** wählen und
-die gestartete App prüfen. Auf Desktop-Chrome kann die Installation über das
-Install-Symbol in der Adressleiste oder über **App installieren** im Menü
-gestartet werden.
+- The application, JavaScript, and CSS load under `/chemnitz-live/`.
+- `manifest.webmanifest`, `sw.js`, and all five PNG icons return HTTP 200.
+- The manifest contains `/chemnitz-live/` as `start_url` and `scope`.
+- DevTools **Application** shows the manifest and registered service worker.
+- The Network panel shows live-data requests to the deployed Worker.
+- The service worker has no runtime-caching rule for Worker or CVAG responses.
+- The shell opens after an online visit when offline; offline departures are
+  not presented as current.
+- Favorites and the selected mode survive reloads and service-worker updates.
+- The version and seven-character build identifier match the deployed build.
 
-## Fehlersuche
+For iOS Safari, open the site, choose **Share → Add to Home Screen**, and
+verify the installed app. On desktop Chrome, use the address-bar install icon
+or **Install** from the browser menu.
 
-- **Workflow startet nicht:** Prüfen, dass der Workflow auf `main` liegt und
-  der Pull Request tatsächlich gegen `main` zielt.
-- **`npm ci` schlägt fehl:** `package-lock.json` muss mit `package.json`
-  synchron sein; lokal `npm ci` mit Node.js 22 prüfen.
-- **Build findet API nicht:** Die Produktionswerte werden im Workflow gesetzt;
-  lokale Builds können sie mit `VITE_API_BASE_URL=... VITE_BASE_PATH=...`
-  erhalten.
-- **Kein Deployment trotz grünem Build:** Für Pull Requests ist das bewusst
-  deaktiviert. Bei manueller Ausführung muss der Ref `main` sein. Danach
-  prüfen, dass Pages als Actions-Quelle konfiguriert ist.
-- **404 auf Assets:** Die URL muss den Projektpfad `/chemnitz-live/` enthalten;
-  nicht die Repository-Root verwenden.
-- **Keine Live-Daten:** Worker-URL, Browser-CORS und die Network-Fehler prüfen.
-  Der Worker wird nicht durch diesen Workflow deployt.
+## Troubleshooting
 
-## Release und Rollback
+- **Workflow does not start:** Confirm that the workflow is on `main` and that
+  the pull request targets `main`.
+- **`npm ci` fails:** Ensure `package-lock.json` matches `package.json` and
+  retry locally with Node.js 22.
+- **Build cannot reach the API:** Confirm the production values in the
+  workflow; local builds can set `VITE_API_BASE_URL` and `VITE_BASE_PATH`.
+- **No deployment after a green validation:** Pull requests intentionally do
+  not deploy. Manual runs must target `main`, and Pages must use GitHub Actions.
+- **Asset 404s:** Include the project path `/chemnitz-live/`; do not use the
+  repository root as the production base path.
+- **No live departures:** Check the Worker URL, browser CORS, and Network
+  errors. This workflow does not deploy the Worker.
 
-Vor einem v1.0.0-Release die Schritte in
-[`docs/release-checklist.md`](release-checklist.md) ausführen. Die Version
-steht in `package.json` und `package-lock.json`; Git-Tags und GitHub Releases
-werden erst nach ausdrücklicher Freigabe erstellt.
+## Release and rollback
 
-Ein Frontend-Rollback erfolgt durch das erneute Veröffentlichen eines zuvor
-geprüften `dist/`-Artefakts über GitHub Pages oder durch einen gezielten Revert
-auf `main`, der den Workflow erneut ausführt. Der Cloudflare Worker wird
-separat verwaltet; ein Frontend-Rollback ändert ihn nicht. Worker-Rollbacks
-erfordern eine separate Wrangler-Bereitstellung einer bekannten Version.
+Complete [`docs/release-checklist.md`](release-checklist.md) before publishing
+v1.0.0. The version is recorded in `package.json` and `package-lock.json`; do
+not create Git tags or GitHub Releases without explicit approval.
 
-## Audit-Befund
+A frontend rollback can republish a previously verified `dist/` artifact or
+revert `main` to a known-good commit and rerun the workflow. The Cloudflare
+Worker is managed separately; a frontend rollback does not change it. Worker
+rollbacks require a separate Wrangler deployment of a known version.
 
-`npm audit --omit=dev` meldet keine Produktionsschwachstellen. Der vollständige
-Entwicklungsbaum meldet vier moderate, miteinander verbundene Findings:
+Practical rollback procedure:
 
-- `vite-plugin-pwa` zieht `workbox-build` ein.
-- `workbox-build` zieht `glob` ein.
-- `glob` verwendet eine betroffene verschachtelte `minimatch`-Version.
+1. Identify the last known-good commit and successful CI run.
+2. Revert `main` to that commit, or obtain its preserved Pages artifact.
+3. Run the workflow validation and inspect the generated artifact.
+4. Deploy the validated artifact through the GitHub Pages deployment job.
+5. Verify the production URL, manifest, service worker, API configuration,
+   and displayed build identifier.
 
-Die Hinweise betreffen Build-/Service-Worker-Generierung und werden nicht in
-die Browser-Runtime ausgeliefert. npm nennt als automatische Lösung die
-Version `vite-plugin-pwa@1.1.0`, die gegenüber der aktuell verwendeten
-Version `2.0.0` eine inkompatible Major-Änderung beziehungsweise einen
-Downgrade darstellt. Deshalb wurde kein `npm audit fix --force` und kein
-unabhängiges Upgrade ausgeführt. Vor dem Release sollte das Plugin gezielt
-aktualisiert oder ersetzt und anschließend Build, Audit und PWA-Artefakt
-erneut geprüft werden.
+## Dependency audit
+
+`npm audit --omit=dev` currently reports no production vulnerabilities. The
+full audit reports four moderate findings in the build-only PWA toolchain:
+
+- `vite-plugin-pwa` depends on `workbox-build`.
+- `workbox-build` depends on `glob`.
+- The affected `glob` dependency includes vulnerable `minimatch` versions.
+
+These packages are used to generate the service worker and are not shipped as
+browser runtime dependencies. npm proposes `npm audit fix --force`, which
+would install `vite-plugin-pwa@1.1.0` and introduce a breaking version change.
+No forced upgrade was applied. Reassess the toolchain separately before a
+future maintenance release.

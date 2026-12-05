@@ -78,8 +78,9 @@ all controlled clients have closed.
 
 The new build identifier matched the deployed commit, favorites and the
 selected mode were preserved, and the offline shell remained usable. Explicit
-activation through `Jetzt aktualisieren` has not yet been tested. The delay
-observed before the update became available has no confirmed root cause.
+activation through `Jetzt aktualisieren` also successfully updated the
+application. The delay observed before the update became available has no
+confirmed root cause.
 
 The app can open offline after a successful online visit. Favorites and the
 last selected mode continue to come from `localStorage`. Service-worker

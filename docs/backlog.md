@@ -74,9 +74,10 @@ follow-up work after that plan.
     natural service-worker activation after controlled clients close.
   - The new build identifier matched the deployed commit. Favorites, selected
     mode, and offline functionality were preserved.
-  - Explicit activation through `Jetzt aktualisieren` remains untested.
+  - Explicit activation through `Jetzt aktualisieren` successfully updated the
+    application.
   - The original update delay has no confirmed root cause.
-- Status: Pending verification
+- Status: Completed
 
 ### CL-101 — Replace transport icons with letter indicators
 
@@ -112,7 +113,14 @@ follow-up work after that plan.
   - Any remaining limitation is documented before release approval.
 - Technical dependencies: Deployed GitHub Pages frontend, deployed Worker,
   iPhone/Safari, desktop browser, and `docs/release-checklist.md`.
-- Status: Pending verification
+- Latest evidence: Automated checks, deployed frontend/Worker smoke requests,
+  responsive overflow checks at 320/375/390/430 CSS pixels, keyboard focus
+  smoke checks, accessible icon-button names, reduced-motion emulation,
+  browser zoom, screen-reader verification, complete keyboard navigation,
+  lifecycle checks, repository-settings verification, and CL-104/CL-115
+  iPhone PWA verification passed. The release owner accepted the documented
+  CVAG and development-tooling risks.
+- Status: Completed
 
 ### CL-103 — Publish first stable release
 
@@ -129,7 +137,7 @@ follow-up work after that plan.
     notes.
 - Technical dependencies: CL-100, CL-101, CL-102, GitHub Pages, Cloudflare
   Worker, and release approval.
-- Status: Blocked
+- Status: Ready for release
 
 ### CL-115 — Display application version and build identifier
 

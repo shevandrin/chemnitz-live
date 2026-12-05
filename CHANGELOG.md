@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0] - proposed
+## [1.0.0] - Unreleased
 
 ### Added
 
@@ -21,6 +21,27 @@
 - The API provides no station coordinates, so stations are not distance-ranked.
 - `hasActualDeparture: false` remains an unconfirmed scheduled candidate; the
   app does not claim that it is real-time data.
-- Browser, iOS, accessibility, offline, and production smoke checks still
-  require final manual verification from the release checklist.
+- The CVAG API is undocumented and remains an external dependency risk.
+- GitHub Pages and the Cloudflare Worker are separate free-tier deployments;
+  rollback and availability depend on those providers.
+
+### Release verification
+
+- CL-104 iPhone PWA update detection, notification display, `Später`
+  dismissal, natural activation after application closure, explicit
+  `Jetzt aktualisieren` activation, and local data preservation were verified.
+- CL-115 version and build identifier display, commit matching, offline
+  behavior, and preservation of favorites and selected mode were verified.
+- Automated validation, production artifact checks, and
+  `npm audit --omit=dev` passed. The full development dependency tree retains
+  four moderate findings associated with the PWA build toolchain; no forced
+  upgrade was applied.
+
+### Release status
+
+- CL-102 final manual verification is complete.
+- The release owner accepted the documented CVAG API and development-tooling
+  risks.
+- v1.0.0 is ready for publication. Tagging and GitHub Release publication are
+  intentionally separate release-owner actions.
 

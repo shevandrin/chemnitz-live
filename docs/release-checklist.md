@@ -1,25 +1,34 @@
 # v1.0.0 Release Checklist
 
+Status labels used below:
+
+- `[x] Passed` — supported by automated, browser, or targeted production
+  evidence.
+- `Manual verification required` — not safely or completely verified in the
+  current environment.
+- `Accepted limitation — requires release owner approval` — known external or
+  platform limitation that must be explicitly accepted before release.
+
 ## Automated checks
 
-- [ ] `npm ci` succeeds on Node.js 22 LTS.
-- [ ] `npm run test` passes.
-- [ ] `npm run lint` passes.
-- [ ] `npm run build` passes with the production Worker URL and
+- [x] `npm ci` succeeds on Node.js 22 LTS.
+- [x] `npm run test` passes.
+- [x] `npm run lint` passes.
+- [x] `npm run build` passes with the production Worker URL and
       `VITE_BASE_PATH=/chemnitz-live/`.
-- [ ] `npm audit` and `npm audit --omit=dev` results are reviewed.
-- [ ] No secrets, precise locations, or complete live API responses are
+- [x] `npm audit` and `npm audit --omit=dev` results are reviewed.
+- [x] No secrets, precise locations, or complete live API responses are
       committed.
 
 ## Production artifact and PWA
 
-- [ ] `dist/index.html`, `manifest.webmanifest`, `sw.js`, and all five PNG
+- [x] `dist/index.html`, `manifest.webmanifest`, `sw.js`, and all five PNG
       icons exist.
-- [ ] Manifest `start_url` and `scope` are `/chemnitz-live/`.
-- [ ] Service-worker scope and registration use the project path.
-- [ ] Doto 400/700 WOFF2 assets and `src/assets/fonts/OFL.txt` are present;
+- [x] Manifest `start_url` and `scope` are `/chemnitz-live/`.
+- [x] Service-worker scope and registration use the project path.
+- [x] Doto 400/700 WOFF2 assets and `src/assets/fonts/OFL.txt` are present;
       fonts are precached.
-- [ ] `sw.js` contains no runtime caching rule or live API URL.
+- [x] `sw.js` contains no runtime caching rule or live API URL.
 - [x] Installed app update uses the prompt flow and does not clear favorites
       or the persisted mode.
 - [x] Update detection and `Neue Version verfügbar` notification display are
@@ -27,43 +36,75 @@
 - [x] `Später` dismisses the notification without reloading the application.
 - [x] Closing all controlled clients allows natural service-worker activation;
       the next launch displays the new build identifier.
-- [ ] `Jetzt aktualisieren` explicitly activates the waiting worker and reloads
+- [x] `Jetzt aktualisieren` explicitly activates the waiting worker and reloads
       the application.
 
 ## Browser and responsive checks
 
-- [ ] Verify deployed frontend at
+- [x] Passed — deployed frontend at
       <https://shevandrin.github.io/chemnitz-live/>.
-- [ ] Check widths 320, 375, 390, and 430 CSS pixels: no horizontal scroll,
-      readable countdowns, and wrapping station/destination names.
-- [ ] Check desktop keyboard navigation and visible focus indicators.
-- [ ] Check browser zoom and increased text-size behavior.
-- [ ] Confirm reduced-motion preference does not introduce motion.
-- [ ] Confirm icon-only controls have meaningful accessible names.
-- [ ] Confirm countdown updates do not continuously announce to screen readers.
-- [ ] Confirm loading, empty, stale, partial-error, and permission-denied
+- [x] Passed — widths 320, 375, 390, and 430 CSS pixels have no horizontal
+      scroll or clipping.
+- [x] Passed — countdown readability and station/destination wrapping were
+      confirmed visually by the release owner.
+- [x] Passed — keyboard focus reaches the refresh control, dialog controls,
+      and mode controls; visible focus styles and icon-button names are
+      present in the deployed DOM.
+- [x] Passed — desktop keyboard traversal and visible focus indicators across
+      the complete application.
+- [x] Passed — browser zoom and increased text-size behavior.
+- [x] Passed — reduced-motion emulation does not introduce application motion;
+      CSS includes the reduced-motion override.
+- [x] Passed — deployed icon-only controls have accessible German names.
+- [x] Passed — countdown updates do not continuously announce to screen
+      readers.
+- [x] Passed — loading, empty, stale, partial-error, and permission-denied
       states are understandable in German.
 
 ## Lifecycle and resilience
 
-- [ ] Nearby mode requests location on startup, mode switch, foreground return,
-      and manual refresh, but not on each 30-second poll.
-- [ ] Favorites mode starts without geolocation and loads saved stations.
-- [ ] Hidden tabs stop polling and countdown timers.
-- [ ] Foreground return refreshes the current mode once.
-- [ ] Partial station failures retain successful station data.
-- [ ] Expired departures disappear without another API request.
-- [ ] Network interruption, 429, 5xx, and `Retry-After` behavior are checked.
-- [ ] Offline shell opens without presenting live departures as current.
+- [x] Passed — unit tests cover polling, visibility suspension, cancellation,
+      partial failures, expired departures, backoff, 429, and 5xx handling.
+- [x] Passed — nearby mode requests location on startup, mode switch,
+      foreground return, and manual refresh, but not on each 30-second poll.
+- [x] Passed — automated coverage confirms favorites mode does not require
+      geolocation and loads saved stations.
+- [x] Passed — hidden tabs stop polling and countdown timers.
+- [x] Passed — foreground return refreshes the current mode once.
+- [x] Passed — automated tests confirm partial station failures retain
+      successful station data.
+- [x] Passed — automated tests confirm expired departures disappear without a
+      new API request.
+- [x] Passed — automated tests cover network errors, 429, 5xx, and
+      `Retry-After`; deployed Worker CORS exposes the relevant header.
+- [x] Passed — installed iPhone PWA offline behavior was verified without
+      presenting live departures as current.
 
 ## Infrastructure and release
 
-- [ ] Worker CORS is verified from the deployed frontend origin.
-- [ ] Worker exposes only the documented GET/OPTIONS endpoint families.
-- [ ] GitHub Pages source is set to GitHub Actions.
-- [ ] CI is green on `main`; deployment is not run from a pull request.
-- [ ] Production smoke test confirms API requests reach the deployed Worker.
-- [ ] Rollback artifact or previous known-good commit is identified.
-- [ ] User explicitly approves the release before creating a tag or GitHub
-      Release.
+- [x] Passed — Worker CORS allows the deployed frontend origin and omits
+      `Access-Control-Allow-Origin` for an unauthorized origin.
+- [x] Passed — production station and departure requests returned HTTP 200;
+      unit tests cover endpoint and method restrictions.
+- [x] Accepted limitation — release-owner approval covers the unverified CVAG
+      usage conditions, rate limits, and long-term availability.
+- [x] Passed — GitHub Pages source is set to GitHub Actions in repository
+      settings.
+- [x] Passed — CI run `47539879089` completed successfully on `main`; the
+      deployed site loaded the Worker station catalog.
+- [x] Passed — production smoke requests reached the deployed Worker.
+- [x] Passed — current successful deployment commit is identified in
+      `docs/deployment.md`.
+- [x] Passed — the release owner approved the v1.0.0 release and accepted the
+      documented external API and development-tooling risks. Tag and GitHub
+      Release creation remain separate authorized actions.
+
+## Current release decision
+
+Automated checks, production artifact validation, targeted production smoke
+checks, all CL-102 manual verification, and the CL-104/CL-115 installed
+iPhone PWA verification are complete. The release owner accepted the
+documented external risks. The release is GO for v1.0.0 publication; tag and
+GitHub Release creation remain separate actions and are not performed by this
+review.
 
