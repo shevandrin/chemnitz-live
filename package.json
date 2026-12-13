@@ -8,6 +8,7 @@
     "build": "tsc -b && tsc -p worker/tsconfig.json --noEmit && vite build",
     "lint": "eslint .",
     "test": "vitest run",
+    "verify:pages-artifact": "node scripts/verify-pages-artifact.mjs",
     "test:watch": "vitest",
     "preview": "vite preview",
     "worker:dev": "wrangler dev --env dev --config worker/wrangler.toml",

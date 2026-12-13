@@ -46,18 +46,19 @@ jobs:
         run: npm run build
 
       - name: Verify Pages artifact
+        run: npm run verify:pages-artifact -- --expected-build-id "$GITHUB_SHA"
+
+      - name: Verify frontend API configuration
         run: |
-          test -f dist/index.html
-          test -f dist/manifest.webmanifest
-          test -f dist/sw.js
-          find dist/assets -maxdepth 1 -type f -name 'workbox-window*.js' -print -quit | grep -q .
-          test -f dist/icons/icon-192.png
-          test -f dist/icons/icon-512.png
-          test -f dist/icons/icon-maskable.png
-          grep -q '"start_url":"/chemnitz-live/"' dist/manifest.webmanifest
-          grep -q '"scope":"/chemnitz-live/"' dist/manifest.webmanifest
           grep -R -q 'chemnitz-live-api.shevandrin.workers.dev' dist/assets
           ! grep -Eqi 'chemnitz-live-api\.shevandrin\.workers\.dev|cvag\.de' dist/sw.js
+
+      - name: Save generated artifact for deployment smoke test
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: pages-dist-${{ github.run_id }}
+          path: dist
+          if-no-files-found: error
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.0
@@ -77,6 +78,48 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+
       - name: Deploy Pages artifact
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+      - name: Download generated artifact for smoke test
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: pages-dist-${{ github.run_id }}
+          path: dist
+
+      - name: Probe deployed HTML and service worker with curl
+        env:
+          DEPLOYED_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for asset in '' index.html sw.js; do
+            output_file="/tmp/chemnitz-live-${asset:-root}.body"
+            header_file="/tmp/chemnitz-live-${asset:-root}.headers"
+            curl --fail --location --silent --show-error \
+              --max-time 10 --retry 5 --retry-delay 10 --retry-all-errors \
+              --header 'Cache-Control: no-cache, no-store' \
+              --header 'Pragma: no-cache' \
+              "${DEPLOYED_URL}${asset}?pwa-validation=curl-${GITHUB_SHA}" \
+              --dump-header "$header_file" --output "$output_file"
+            test -s "$output_file"
+          done
+
+      - name: Smoke-test deployed Pages artifact
+        env:
+          EXPECTED_BUILD_ID: ${{ github.sha }}
+        run: >-
+          node scripts/verify-pages-artifact.mjs
+          --directory dist
+          --url "${{ steps.deployment.outputs.page_url }}"
+          --expected-build-id "$EXPECTED_BUILD_ID"
+          --attempts 6
+          --timeout-ms 10000
+          --delay-ms 10000
