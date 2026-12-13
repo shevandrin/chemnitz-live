@@ -12,22 +12,34 @@
 - Dependency-free build artifact validation for generated and precached assets.
 - Post-deployment Pages smoke checks with MIME, body-size, SHA-256, and
   expected-build verification, plus bounded CDN propagation retries.
+- Remote validator regression fix for URL/string base-path handling, with
+  contextual stack-trace reporting and remote-path integration coverage.
+- GitHub Actions artifact transfer upgraded to
+  `actions/upload-artifact@v6.0.0` and `actions/download-artifact@v7.0.0`.
 
 ### Verification status
 
-- Automated lint, tests, production build, and local Pages artifact validation
-  pass.
+- Automated lint, tests, production build, local artifact validation, and
+  remote artifact validation pass; the latest test run has 133 tests across 20
+  files.
 - `npm audit --omit=dev` reports no production vulnerabilities.
 - The full audit retains four moderate build-toolchain findings; no forced
   fixes were applied.
-- Production smoke checks and physical iPhone verification remain pending.
-- The original iPhone black-and-white styling regression remains unresolved.
+- Build A passed all 9 production checks and Build B passed all 18 production
+  checks, including GitHub Actions and post-deployment artifact validation.
+- Physical iPhone verification confirmed update deduplication, dismissal,
+  reopening, activation, reload handling, data preservation, offline startup,
+  and dark amber/Doto styling after standalone-PWA relaunch.
+- Activation-timeout recovery and newer-worker detection after dismissal have
+  automated coverage but were not independently forced on a physical iPhone.
+- The original iPhone black-and-white styling regression was not reproduced in
+  Build A or Build B, but its exact root cause was not established.
 
 ### Release status
 
-v1.1.2 is prepared for deployment but has not been deployed, tagged, or
-published. The next planned feature release remains v1.2.0 — Multimodal
-Transport.
+v1.1.2 is prepared for publication but has not been tagged or published. The
+release recommendation is GO after final release-owner approval. The next
+planned feature release remains v1.2.0 — Multimodal Transport.
 
 ## [1.1.1] - Unreleased
 

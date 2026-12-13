@@ -33,11 +33,14 @@ remain documented in
 [`docs/api.md`](docs/api.md).
 
 The v1.1.2 Platform Preferences & PWA Reliability release is prepared for
-deployment but has not been published. It includes optional platform grouping,
+publication but has not been published. It includes optional platform grouping,
 disabled by default, persistent platform preferences, hardened prompt-based PWA
-updates, and GitHub Pages artifact integrity checks. Production smoke checks
-and physical iPhone verification remain pending. The original iPhone styling
-regression is unresolved.
+updates, and GitHub Pages artifact integrity checks. Build A and Build B
+production checks, post-deployment validation, and primary physical iPhone
+verification passed. Activation-timeout recovery and newer-worker detection
+after dismissal have automated coverage but were not independently forced on a
+physical iPhone. The original styling regression was not reproduced, but its
+exact root cause was not established.
 
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG

@@ -38,8 +38,11 @@ All v1.1.0 implementation and production verification checks are complete.
   present.
 
 All 19 historical manual verification checks passed. The platform preference
-work and PWA reliability hardening are prepared in v1.1.2. Production smoke
-checks and physical-device verification remain before publication.
+work and PWA reliability hardening are included in v1.1.2. Build A and Build B
+production checks, GitHub Actions validation, post-deployment artifact
+validation, and the primary physical-device verification passed. Timeout
+recovery and newer-worker-after-dismissal remain automated-only edge-case
+coverage.
 
 ## v1.1.2 — Platform Preferences & PWA Reliability — Prepared for deployment
 
@@ -51,11 +54,12 @@ checks and physical-device verification remain before publication.
 - [x] Add a single guarded reload path.
 - [x] Validate generated and deployed Pages artifacts.
 - [x] Add bounded post-deployment smoke checks with expected-build validation.
-- [ ] Complete production smoke verification.
-- [ ] Complete physical iPhone Safari and standalone PWA verification.
+- [x] Complete Build A and Build B production smoke verification.
+- [x] Complete primary physical iPhone Safari and standalone PWA verification.
 
-The original iPhone styling regression remains unresolved pending physical
-verification. v1.1.2 is prepared but not released.
+The original iPhone styling regression was not reproduced during Build A or
+Build B, but its exact root cause was not established. v1.1.2 is prepared for
+publication but not released.
 
 ## v1.2.0 — Multimodal Transport — Next planned milestone
 

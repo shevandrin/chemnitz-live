@@ -363,10 +363,18 @@ production verification.
 - Implementation: Commit 1 added generated-artifact and post-deployment
   validation. Commit 2 added explicit update lifecycle states, recovery,
   bounded activation timeout, compact reopening control, and focused tests.
-- Verification: Automated checks pass locally; production smoke verification
-  and physical iPhone verification remain pending. The original styling
-  regression remains unresolved.
-- Status: Pending verification
+- Verification: Build A passed all 9 production checks and Build B passed all
+  18 production checks. GitHub Actions and post-deployment artifact
+  validation passed. iPhone verification confirmed notification
+  deduplication, dismissal, reopening, activation, reload handling, offline
+  startup, preference preservation, platform grouping preservation, and
+  dark amber/Doto styling after standalone-PWA relaunch. Activation-timeout
+  recovery and newer-worker detection after dismissal have automated coverage
+  but were not independently forced on a physical iPhone.
+- Styling regression result: The original black-and-white regression was not
+  reproduced during Build A or Build B. Its exact root cause was not
+  established; this is not a root-cause or permanent-resolution claim.
+- Status: Completed
 
 ## v1.2.0 — Multimodal Transport
 

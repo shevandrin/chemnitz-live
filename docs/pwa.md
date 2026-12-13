@@ -175,9 +175,37 @@ storage or unregister the service worker.
 14. Verify offline startup after a successful online visit. The shell may open,
     but live departures must not be presented as current.
 
-Production smoke checks and physical iPhone verification are pending until the
-release owner performs them. The original black-and-white styling regression
-therefore remains unresolved.
+The final v1.1.2 production verification is recorded below. The original
+black-and-white styling regression was not reproduced during either Build A or
+Build B verification. Its exact root cause was not established, so this is a
+non-reproduction record rather than a root-cause or permanent-resolution claim.
+
+## Final v1.1.2 production verification
+
+Two distinct production builds were verified without clearing application
+storage or unregistering service workers:
+
+- Build A passed all 9 production checks.
+- Build B passed all 18 production checks.
+- GitHub Actions and post-deployment artifact validation passed for the
+  deployed build.
+- The update notification was deduplicated correctly on iPhone.
+- `Später`, `Update anzeigen`, `Jetzt aktualisieren`, activation, and reload
+  behaved correctly.
+- Favorites, monitor mode, personalization settings, and platform grouping
+  were preserved.
+- Dark amber LED styling and Doto fonts remained present after updating and
+  relaunching the standalone PWA.
+- Offline startup worked after a successful online visit.
+
+Automated tests cover activation timeout recovery and detection of a genuinely
+newer waiting worker after an earlier dismissal. Those two edge cases were not
+independently forced and verified on a physical iPhone; they remain explicitly
+automated-only coverage. Under the current acceptance criteria, this does not
+block publication because the two-build production transition, primary iPhone
+lifecycle paths, data preservation, offline startup, and visual integrity all
+passed. The edge-case coverage must remain in the regression suite and be
+rechecked if the update lifecycle changes.
 
 ## Manual local verification
 
@@ -197,21 +225,25 @@ published site.
 
 ## iPhone Safari and standalone PWA checklist
 
-Physical verification remains manual and pending. For each Build A → Build B
-transition, record the build identifier and whether the check is performed in
-Safari or the standalone PWA.
+Physical verification for the primary release paths is complete. For the
+Build A → Build B transition, the following was verified in Safari and the
+installed standalone PWA:
 
-- [ ] Safari foreground: registration exists and update detection works.
-- [ ] Safari background: return to foreground triggers at most one check.
-- [ ] Standalone PWA foreground: update notice appears once.
-- [ ] Standalone PWA background: delayed lifecycle events recover correctly.
-- [ ] Standalone PWA terminated: relaunch reaches the expected active build.
-- [ ] `Später` dismisses the notice without reloading.
-- [ ] `Update anzeigen` reopens the dismissed update.
-- [ ] A newer worker is announced after an earlier worker was dismissed.
-- [ ] `Jetzt aktualisieren` shows progress and causes one reload only.
-- [ ] Activation timeout or failure offers a retry and does not lose data.
-- [ ] Offline startup opens the cached shell without claiming live departures.
-- [ ] Favorites, monitor mode, personalization settings, and platform grouping
-      are preserved.
-- [ ] Dark amber styling and Doto font assets remain present after relaunch.
+- [x] Safari foreground/background and terminated/relaunched lifecycle paths.
+- [x] Standalone PWA foreground/background and terminated/relaunched paths.
+- [x] Notification deduplication and `Später` dismissal without reloading.
+- [x] `Update anzeigen` reopening the dismissed update.
+- [x] `Jetzt aktualisieren` progress, activation, and one reload only.
+- [x] Offline startup without presenting cached departures as current.
+- [x] Favorites, monitor mode, personalization settings, and platform
+      grouping preservation.
+- [x] Dark amber styling and Doto font assets after relaunch.
+- [ ] Activation timeout recovery has not been independently forced on a
+      physical iPhone; focused automated coverage is present.
+- [ ] Newer-worker detection after dismissal has not been independently forced
+      on a physical iPhone; focused automated coverage is present.
+
+The two unchecked edge cases are not release blockers under the current
+acceptance criteria because the normal two-build transition and all observed
+user-facing update paths passed. They remain required regression coverage for
+future lifecycle changes.

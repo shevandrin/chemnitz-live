@@ -234,10 +234,12 @@ platform values are never inferred.
 ### Automated verification
 
 - [x] `npm run lint` passes.
-- [x] `npm run test` passes with 132 tests across 19 files.
+- [x] `npm run test` passes with 133 tests across 20 files.
 - [x] `npm run build` passes and the generated production build contains
       version `1.1.2`.
 - [x] `npm run verify:pages-artifact -- --expected-build-id local` passes.
+- [x] Remote Pages artifact validation passes against a locally served
+      production artifact, including MIME, SHA-256, and expected-build checks.
 - [x] `npm audit --omit=dev` reports no production vulnerabilities.
 - [x] Full `npm audit` is reviewed; four moderate build-toolchain findings
       remain documented and no forced fix is applied.
@@ -252,20 +254,38 @@ platform values are never inferred.
 - [x] Version remains `1.1.2`.
 - [x] v1.2.0 remains the next planned feature release.
 
-### Pending production verification
+### Confirmed production and physical-device verification
 
-- [ ] Post-deployment smoke check passes for a newly deployed v1.1.2 build.
-- [ ] Complete the two-build Build A → Build B production procedure.
-- [ ] Complete iPhone Safari foreground/background/terminated checks.
-- [ ] Complete installed standalone PWA foreground/background/terminated
-      checks.
-- [ ] Verify `Später`, `Update anzeigen`, `Jetzt aktualisieren`, timeout,
-      failure recovery, and single reload behavior on a physical device.
-- [ ] Verify offline startup and preservation of favorites, monitor mode,
-      personalization settings, and platform grouping.
-- [ ] Verify dark amber styling and Doto fonts after relaunch.
+- [x] Build A passes all 9 production checks.
+- [x] Build B passes all 18 production checks.
+- [x] GitHub Actions and post-deployment artifact validation pass.
+- [x] iPhone Safari and standalone PWA foreground, background, and terminated
+      application paths are verified.
+- [x] Notification deduplication, dismissal, reopening, activation, and the
+      single reload path are verified on iPhone.
+- [x] Offline startup and preservation of favorites, monitor mode,
+      personalization settings, and platform grouping are verified.
+- [x] Dark amber styling and Doto fonts remain present after update and
+      standalone-PWA relaunch.
 
-The original black-and-white iPhone styling regression remains unresolved.
-v1.1.2 is prepared for deployment but has not been deployed, tagged, or
-published.
+### Residual edge-case coverage
+
+- [x] Activation timeout recovery has focused automated coverage.
+- [x] Newer-worker detection after dismissal has focused automated coverage.
+- [ ] Those two edge cases have not been independently forced on a physical
+      iPhone; this is not a release blocker under the current acceptance
+      criteria because the normal two-build production transition and primary
+      iPhone update paths passed.
+
+The original black-and-white iPhone styling regression was not reproduced in
+Build A or Build B, but its exact root cause was not established. v1.1.2 is
+prepared for publication but has not been tagged or published.
+
+### Release recommendation
+
+**GO for publication after final release-owner approval.** The confirmed
+production, physical-device, automated, data-preservation, offline, and visual
+checks satisfy the current release acceptance criteria. Do not treat the
+styling non-reproduction as a root-cause resolution, and retain the two
+automated-only edge cases in post-release regression coverage.
 

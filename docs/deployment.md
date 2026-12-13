@@ -87,8 +87,23 @@ The historical successful Pages deployment was produced by CI run
 `6ae926e765f5e61ec08eb78a6381fcdb3e780347` on `main`. The deployed footer
 shows the corresponding short identifier `6ae926e`.
 
-This is a historical record, not evidence that the current Commit 2 changes
-have been deployed or that the original styling regression is resolved.
+The following is the final v1.1.2 verification record. Build A passed all 9
+production checks and Build B passed all 18 production checks. GitHub Actions
+and the post-deployment artifact validator passed for the deployed build,
+including the expected-build, MIME, body-size, SHA-256, and precache checks.
+
+The remote validator previously failed because a `URL` object was passed to a
+string-only base-path helper. The validator now passes the URL string, reports
+validation context and stack traces for unexpected failures, and has a local
+HTTP integration regression test covering remote MIME, SHA-256, and build-ID
+validation. The workflow now uses `actions/upload-artifact@v6.0.0` and
+`actions/download-artifact@v7.0.0`, whose Node.js 24 action runtimes remove the
+previous Node.js 20 deprecation warnings.
+
+The original black-and-white styling regression was not reproduced during
+Build A or Build B, including standalone-PWA relaunch verification. Its exact
+root cause was not established, so the result is recorded as non-reproduction,
+not as a proven root-cause fix.
 
 After a successful deployment, verify:
 
@@ -154,8 +169,12 @@ unregistering service workers.
 12. Record all worker states, controller changes, network response sizes, MIME
     types, and console errors.
 
-Physical iPhone verification and production smoke verification remain pending
-until explicitly completed by the release owner.
+The primary physical iPhone verification and production smoke verification are
+complete for Build A and Build B. Activation-timeout recovery and newer-worker
+detection after dismissal have automated coverage but were not independently
+forced on a physical iPhone. They are not release blockers under the current
+acceptance criteria because the normal two-build transition and all observed
+user-facing update paths passed; retain them as explicit residual test items.
 
 ## Release and rollback
 
@@ -181,9 +200,10 @@ defaults, so existing v1.0.0 installations are upgraded without deleting
 favorites or the selected mode.
 
 The v1.1.2 release also preserves the existing settings storage key and adds no
-new persistence for update dismissal. CL-117 remains pending production smoke
-and physical-device verification. The original iPhone styling regression is
-not considered resolved.
+new persistence for update dismissal. CL-117 is complete with the residual
+automated-only edge-case coverage documented above. The original iPhone
+styling regression was not reproduced, but its exact root cause remains
+unestablished.
 
 A frontend rollback can republish a previously verified `dist/` artifact or
 revert `main` to a known-good commit and rerun the workflow. The Cloudflare
