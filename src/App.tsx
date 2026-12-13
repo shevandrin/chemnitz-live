@@ -42,6 +42,10 @@ import {
   PWA_UPDATE_CHECK_THROTTLE_MS,
   shouldCheckForPwaUpdate,
 } from './pwa/updatePolicy'
+import {
+  createPwaUpdateLifecycle,
+  type PwaUpdateSnapshot,
+} from './pwa/updateLifecycle'
 import './App.css'
 
 type NearbyViewState =
@@ -89,37 +93,54 @@ function SettingsIcon() {
 function App() {
   const serviceWorkerRegistration = useRef<ServiceWorkerRegistration | undefined>(undefined)
   const lastPwaUpdateCheckMs = useRef(0)
-  const checkPwaUpdate = useCallback(() => {
+  const [pwaUpdateSnapshot, setPwaUpdateSnapshot] = useState<PwaUpdateSnapshot>({
+    state: 'idle',
+    waitingWorker: null,
+    error: null,
+  })
+  const pwaUpdateLifecycle = useMemo(
+    () => createPwaUpdateLifecycle({
+      onReload: () => window.location.reload(),
+      onStateChange: setPwaUpdateSnapshot,
+    }),
+    [],
+  )
+  const checkPwaUpdate = useCallback((force = false) => {
     const registration = serviceWorkerRegistration.current
     const nowMs = Date.now()
 
     if (
       registration === undefined ||
       document.visibilityState === 'hidden' ||
-      !shouldCheckForPwaUpdate(
+      (!force && !shouldCheckForPwaUpdate(
         nowMs,
         lastPwaUpdateCheckMs.current,
         PWA_UPDATE_CHECK_THROTTLE_MS,
-      )
+      ))
     ) {
       return
     }
 
     lastPwaUpdateCheckMs.current = nowMs
-    void registration.update().catch(() => undefined)
-  }, [])
+    void pwaUpdateLifecycle.check(async () => {
+      await registration.update()
+    })
+  }, [pwaUpdateLifecycle])
 
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     immediate: true,
-    onNeedRefresh: () => undefined,
+    onNeedRefresh: () => pwaUpdateLifecycle.handleNeedRefresh(),
+    onNeedReload: () => pwaUpdateLifecycle.handleNeedReload(),
+    onRegisterError: () => pwaUpdateLifecycle.fail('Update konnte nicht geprüft werden'),
     onRegisteredSW: (_scriptUrl, registration) => {
       serviceWorkerRegistration.current = registration
+      pwaUpdateLifecycle.attachRegistration(registration)
       checkPwaUpdate()
     },
   })
+  useEffect(() => () => pwaUpdateLifecycle.dispose(), [pwaUpdateLifecycle])
   const [mode, setMode] = useState<MonitorMode>(() => readMonitorMode())
   const [favorites, setFavorites] = useState<FavoriteStation[]>(() => readFavorites())
   const [nearbyState, setNearbyState] = useState<NearbyViewState>('loading-location')
@@ -589,16 +610,42 @@ function App() {
         </div>
       </header>
 
-      {needRefresh && (
+      {pwaUpdateSnapshot.state !== 'idle' &&
+        pwaUpdateSnapshot.state !== 'checking' &&
+        pwaUpdateSnapshot.state !== 'dismissed' &&
+        pwaUpdateSnapshot.state !== 'reload-pending' && (
         <aside className="update-notice" role="status" aria-live="polite">
-          <p>Neue Version verfügbar</p>
+          <p>
+            {pwaUpdateSnapshot.state === 'activating'
+              ? 'Update wird angewendet …'
+              : pwaUpdateSnapshot.state === 'failed'
+                ? (pwaUpdateSnapshot.error ?? 'Update konnte nicht angewendet werden')
+                : 'Neue Version verfügbar'}
+          </p>
           <div className="update-notice-actions">
-            <button type="button" onClick={() => void updateServiceWorker(true)}>
-              Jetzt aktualisieren
-            </button>
-            <button type="button" onClick={() => setNeedRefresh(false)}>
-              Später
-            </button>
+            {pwaUpdateSnapshot.state === 'activating' ? (
+              <button type="button" disabled>
+                Wird aktualisiert …
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pwaUpdateSnapshot.waitingWorker !== null) {
+                      void pwaUpdateLifecycle.activate(() => updateServiceWorker(true))
+                    } else {
+                      checkPwaUpdate(true)
+                    }
+                  }}
+                >
+                  {pwaUpdateSnapshot.state === 'failed' ? 'Erneut versuchen' : 'Jetzt aktualisieren'}
+                </button>
+                <button type="button" onClick={() => pwaUpdateLifecycle.dismiss()}>
+                  Später
+                </button>
+              </>
+            )}
           </div>
         </aside>
       )}
@@ -687,6 +734,15 @@ function App() {
 
       <footer className="app-footer">
         <p>v{__APP_VERSION__} · {__BUILD_ID__}</p>
+        {pwaUpdateSnapshot.state === 'dismissed' && (
+          <button
+            className="update-reopen-control"
+            type="button"
+            onClick={() => pwaUpdateLifecycle.reopen()}
+          >
+            Update anzeigen
+          </button>
+        )}
       </footer>
     </div>
   )

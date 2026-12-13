@@ -667,6 +667,21 @@ input:focus-visible {
   letter-spacing: 0.03em;
 }
 
+.update-reopen-control {
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  color: var(--led-secondary);
+  background: transparent;
+  font-size: 0.65rem;
+  cursor: pointer;
+}
+
+.update-reopen-control:hover,
+.update-reopen-control:focus-visible {
+  color: var(--led-primary);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
