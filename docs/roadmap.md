@@ -29,7 +29,7 @@ Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 All v1.1.0 implementation and production verification checks are complete.
 
-## v1.1.1 — Platform Grouping — Ready for release
+## v1.1.1 — Platform Grouping — Included in v1.1.2 preparation
 
 - [x] Offer optional grouping of visible departures by the platform
   information returned by CVAG, disabled by default.
@@ -37,8 +37,25 @@ All v1.1.0 implementation and production verification checks are complete.
 - [x] Keep unknown-platform departures separate and last when mixed data is
   present.
 
-All 19 manual verification checks passed. Final automated verification and
-production deployment checks remain before publication.
+All 19 historical manual verification checks passed. The platform preference
+work and PWA reliability hardening are prepared in v1.1.2. Production smoke
+checks and physical-device verification remain before publication.
+
+## v1.1.2 — Platform Preferences & PWA Reliability — Prepared for deployment
+
+- [x] Preserve optional platform grouping, disabled by default.
+- [x] Preserve persistent platform grouping preferences.
+- [x] Harden prompt-based PWA update lifecycle and notification deduplication.
+- [x] Add dismissal, reopening, activation progress, timeout, and failure
+  recovery.
+- [x] Add a single guarded reload path.
+- [x] Validate generated and deployed Pages artifacts.
+- [x] Add bounded post-deployment smoke checks with expected-build validation.
+- [ ] Complete production smoke verification.
+- [ ] Complete physical iPhone Safari and standalone PWA verification.
+
+The original iPhone styling regression remains unresolved pending physical
+verification. v1.1.2 is prepared but not released.
 
 ## v1.2.0 — Multimodal Transport — Next planned milestone
 

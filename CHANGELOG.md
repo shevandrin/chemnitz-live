@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.1.2] - Unreleased
+
+### Included
+
+- Optional platform grouping remains disabled by default and preserves the
+  persistent platform preference.
+- Hardened prompt-based PWA updates with lifecycle states, waiting-worker
+  deduplication, dismissal and reopening, activation progress, timeout and
+  failure recovery, and a single guarded reload path.
+- Dependency-free build artifact validation for generated and precached assets.
+- Post-deployment Pages smoke checks with MIME, body-size, SHA-256, and
+  expected-build verification, plus bounded CDN propagation retries.
+
+### Verification status
+
+- Automated lint, tests, production build, and local Pages artifact validation
+  pass.
+- `npm audit --omit=dev` reports no production vulnerabilities.
+- The full audit retains four moderate build-toolchain findings; no forced
+  fixes were applied.
+- Production smoke checks and physical iPhone verification remain pending.
+- The original iPhone black-and-white styling regression remains unresolved.
+
+### Release status
+
+v1.1.2 is prepared for deployment but has not been deployed, tagged, or
+published. The next planned feature release remains v1.2.0 — Multimodal
+Transport.
+
 ## [1.1.1] - Unreleased
 
 ### Added
@@ -24,8 +53,10 @@
 
 ### Release status
 
-The implementation and manual verification are complete. v1.1.1 is ready for
-release after final automated verification and production deployment checks.
+The platform-grouping implementation and its historical manual verification
+record are preserved. The platform preferences and PWA reliability work is
+prepared under v1.1.2; production and physical-device verification remain
+pending.
 
 ## [1.1.0] - 2026-12-05
 

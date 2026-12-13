@@ -157,7 +157,7 @@ Current status: v1.1.0 was published on 2026-12-05.
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
-## v1.1.1 Platform Grouping release checklist
+## v1.1.1 Platform Grouping verification record
 
 - [x] Platform grouping was manually verified with all 19 checks passing.
 - [x] Stations without platform information retain the flat chronological
@@ -204,7 +204,8 @@ GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0
 - [x] Expected build identifiers prevent older cached deployments from passing.
 - [x] Bounded request timeouts and retries are configured.
 - [x] Independent `curl` probes reject zero-byte responses.
-- [ ] Post-deployment smoke check passes for a newly deployed v1.1.1 build.
+- [ ] Post-deployment smoke check passes for a newly deployed build; this
+      historical record is retained for continuity.
 
 ### Manual production verification
 
@@ -223,7 +224,48 @@ GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0
 The original black-and-white styling regression remains unresolved until the
 physical iPhone checks above are explicitly confirmed by the release owner.
 
-Current status: v1.1.1 is ready for release, but has not been published.
+The v1.1.1 platform-grouping verification record is preserved and its work is
+included in the prepared v1.1.2 release. v1.1.1 was not published separately.
 CVAG platform availability remains incomplete and station-dependent; missing
 platform values are never inferred.
+
+## v1.1.2 Platform Preferences & PWA Reliability release checklist
+
+### Automated verification
+
+- [x] `npm run lint` passes.
+- [x] `npm run test` passes with 132 tests across 19 files.
+- [x] `npm run build` passes and the generated production build contains
+      version `1.1.2`.
+- [x] `npm run verify:pages-artifact -- --expected-build-id local` passes.
+- [x] `npm audit --omit=dev` reports no production vulnerabilities.
+- [x] Full `npm audit` is reviewed; four moderate build-toolchain findings
+      remain documented and no forced fix is applied.
+
+### Release scope
+
+- [x] Optional platform grouping remains disabled by default.
+- [x] Persistent platform grouping preference is preserved.
+- [x] Prompt-based PWA lifecycle hardening is included.
+- [x] Build artifact integrity validation is included.
+- [x] Post-deployment smoke checks are included in the workflow.
+- [x] Version remains `1.1.2`.
+- [x] v1.2.0 remains the next planned feature release.
+
+### Pending production verification
+
+- [ ] Post-deployment smoke check passes for a newly deployed v1.1.2 build.
+- [ ] Complete the two-build Build A → Build B production procedure.
+- [ ] Complete iPhone Safari foreground/background/terminated checks.
+- [ ] Complete installed standalone PWA foreground/background/terminated
+      checks.
+- [ ] Verify `Später`, `Update anzeigen`, `Jetzt aktualisieren`, timeout,
+      failure recovery, and single reload behavior on a physical device.
+- [ ] Verify offline startup and preservation of favorites, monitor mode,
+      personalization settings, and platform grouping.
+- [ ] Verify dark amber styling and Doto fonts after relaunch.
+
+The original black-and-white iPhone styling regression remains unresolved.
+v1.1.2 is prepared for deployment but has not been deployed, tagged, or
+published.
 

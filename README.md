@@ -24,7 +24,7 @@ Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-Latest release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
+Latest published release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 Chemnitz Live v1.1.0 — Personalization was released on 2026-12-05. It provides
 configurable nearby search, configurable departure horizons, persisted settings,
@@ -32,10 +32,12 @@ and request-free per-station horizon expansion. CVAG availability limitations
 remain documented in
 [`docs/api.md`](docs/api.md).
 
-The v1.1.1 Platform Grouping implementation is ready for release after final
-automated verification and production deployment checks. Platform grouping is
-optional and disabled by default; platform availability is incomplete and
-station-dependent, and missing values are never inferred.
+The v1.1.2 Platform Preferences & PWA Reliability release is prepared for
+deployment but has not been published. It includes optional platform grouping,
+disabled by default, persistent platform preferences, hardened prompt-based PWA
+updates, and GitHub Pages artifact integrity checks. Production smoke checks
+and physical iPhone verification remain pending. The original iPhone styling
+regression is unresolved.
 
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG
@@ -54,6 +56,9 @@ Available checks:
 npm run lint
 npm run build
 npm run test
+npm run verify:pages-artifact -- --expected-build-id local
+npm audit --omit=dev
+npm audit
 ```
 
 For a production-like local build, set the public API configuration explicitly:
@@ -78,7 +83,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — release notes for v1.0.0 through the unreleased v1.1.1 entry
+- [`CHANGELOG.md`](CHANGELOG.md) — release notes for v1.0.0 through the prepared v1.1.2 entry
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog
