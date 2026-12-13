@@ -123,6 +123,16 @@ describe('PWA update lifecycle', () => {
     expect(lifecycle.getSnapshot().state).toBe('idle')
   })
 
+  it('reports update-check failures without throwing and remains recoverable', async () => {
+    const lifecycle = createPwaUpdateLifecycle()
+
+    expect(await lifecycle.check(async () => {
+      throw new Error('network unavailable')
+    })).toBe(false)
+    expect(lifecycle.getSnapshot().state).toBe('failed')
+    expect(lifecycle.getSnapshot().error).toBe('Update konnte nicht geprüft werden')
+  })
+
   it('allows only one activation request and one reload after duplicate callbacks', async () => {
     const worker = createWorker()
     const registration = createRegistration(worker)
@@ -139,6 +149,24 @@ describe('PWA update lifecycle', () => {
     lifecycle.handleNeedReload()
     lifecycle.handleNeedReload()
     expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports activation request failures and permits a retry', async () => {
+    const worker = createWorker()
+    const registration = createRegistration(worker)
+    const lifecycle = createPwaUpdateLifecycle()
+    lifecycle.attachRegistration(registration)
+    lifecycle.handleNeedRefresh()
+
+    const update = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('activation failed'))
+      .mockResolvedValueOnce(undefined)
+
+    expect(await lifecycle.activate(update)).toBe(false)
+    expect(lifecycle.getSnapshot().state).toBe('failed')
+    expect(await lifecycle.activate(update)).toBe(true)
+    expect(update).toHaveBeenCalledTimes(2)
   })
 
   it('recovers after activation timeout and permits retry', async () => {

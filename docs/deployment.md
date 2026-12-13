@@ -5,7 +5,8 @@
 The [`.github/workflows/ci-pages.yml`](../.github/workflows/ci-pages.yml)
 workflow runs for pull requests targeting `main`, pushes to `main`, and
 manual `workflow_dispatch` runs. Every validation run executes `npm ci`, lint,
-tests, the production build, and static Pages-artifact checks.
+tests, the production build, dependency-independent Pages-artifact validation,
+and static configuration checks.
 
 Only a successful validation job on `main` can deploy. Pull requests validate
 the build but do not deploy. A manual deployment must be started for the
@@ -34,16 +35,60 @@ displayed build identifier.
 The workflow requires no secrets, database, or Worker credentials. Cloudflare
 Worker deployment remains a separate manual process.
 
+## Artifact integrity validation
+
+`npm run verify:pages-artifact` validates the generated `dist/` directory
+before it is uploaded to Pages. The validator:
+
+- rejects missing or zero-byte HTML, CSS, JavaScript, WOFF2, PNG, manifest, and
+  service-worker files;
+- parses `index.html`, `manifest.webmanifest`, and `sw.js` references;
+- checks that every generated precache reference resolves to a non-empty local
+  file;
+- verifies the `/chemnitz-live/` base path in the manifest;
+- rejects external or parent-traversing application asset references; and
+- verifies that the expected GitHub SHA-derived build identifier is present in
+  generated JavaScript.
+
+The validator uses only Node.js built-ins and introduces no package dependency.
+
+## Post-deployment smoke check
+
+The deployment job downloads the exact generated artifact used by the Pages
+upload and validates the public deployment against it. It performs two kinds
+of probe:
+
+1. A bounded `curl` probe checks the root, explicit `index.html`, and `sw.js`
+   responses with a 10-second timeout, cache-bypass headers, and up to five
+   retries.
+2. The Node validator checks every HTML, CSS, JavaScript, font, icon, manifest,
+   service-worker, and precache URL with a 10-second request timeout and six
+   bounded attempts.
+
+Each request includes a unique cache-busting query. A response passes only if
+it has a successful HTTP status, a suitable MIME type, a non-empty body, and—
+where the generated artifact is available—the same SHA-256 content as the
+build artifact. The expected seven-character build identifier must also be
+present. Therefore an older cached deployment, a zero-byte response, or an
+HTML error page returned for a static asset cannot pass the smoke check.
+
+The retries account for temporary GitHub Pages CDN propagation. Exhausted
+retries fail the deployment workflow and must be investigated before treating
+the deployment as verified.
+
 ## Production verification
 
 The expected frontend address is:
 
 <https://shevandrin.github.io/chemnitz-live/>
 
-The current successful Pages deployment was produced by CI run `47539879089`
-from commit
+The historical successful Pages deployment was produced by CI run
+`47539879089` from commit
 `6ae926e765f5e61ec08eb78a6381fcdb3e780347` on `main`. The deployed footer
 shows the corresponding short identifier `6ae926e`.
+
+This is a historical record, not evidence that the current Commit 2 changes
+have been deployed or that the original styling regression is resolved.
 
 After a successful deployment, verify:
 
@@ -57,6 +102,8 @@ After a successful deployment, verify:
   not presented as current.
 - Favorites and the selected mode survive reloads and service-worker updates.
 - The version and seven-character build identifier match the deployed build.
+- The post-deployment artifact smoke check passes for the newly deployed build,
+  including MIME, body-size, SHA-256, and precache-reference validation.
 
 For iOS Safari, open the site, choose **Share → Add to Home Screen**, and
 verify the installed app. On desktop Chrome, use the address-bar install icon
@@ -74,8 +121,41 @@ or **Install** from the browser menu.
   not deploy. Manual runs must target `main`, and Pages must use GitHub Actions.
 - **Asset 404s:** Include the project path `/chemnitz-live/`; do not use the
   repository root as the production base path.
+- **Zero-byte or HTML asset responses:** Inspect the independent `curl` and
+  Node probe output. Confirm the expected build identifier, MIME type, body
+  size, and SHA-256 comparison before retrying deployment verification.
+- **Older build passes:** Confirm the cache-busting query was used and that the
+  fetched JavaScript contains the current seven-character build identifier.
 - **No live departures:** Check the Worker URL, browser CORS, and Network
   errors. This workflow does not deploy the Worker.
+
+## Two-build production verification
+
+Use two distinct frontend builds and retain the generated artifact for each.
+This procedure verifies update behavior without clearing storage or
+unregistering service workers.
+
+1. Deploy Build A through the normal workflow and record its build identifier.
+2. Run the post-deployment smoke check and confirm all asset comparisons pass.
+3. In Safari and the installed standalone PWA, record a favorite, monitor mode,
+   personalization settings, and platform grouping state.
+4. Confirm Build A is active and open the shell once online.
+5. Deploy Build B and wait for the bounded smoke check to validate Build B.
+6. Return both clients to the foreground. Confirm one update notification for
+   Build B.
+7. Select `Später`, verify the banner disappears, and verify `Update anzeigen`
+   appears near the footer build identifier.
+8. Reopen the notice and select `Jetzt aktualisieren`.
+9. Verify the progress state, one reload, the Build B identifier, and preserved
+   local preferences.
+10. Repeat with the Safari tab and PWA backgrounded, then repeat after full
+    PWA termination and relaunch.
+11. Verify offline shell startup without treating cached departures as live.
+12. Record all worker states, controller changes, network response sizes, MIME
+    types, and console errors.
+
+Physical iPhone verification and production smoke verification remain pending
+until explicitly completed by the release owner.
 
 ## Release and rollback
 

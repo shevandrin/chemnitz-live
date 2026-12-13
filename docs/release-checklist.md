@@ -168,9 +168,60 @@ GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0
       grouping.
 - [x] Platform grouping does not introduce additional API requests or require
       Worker redeployment.
-- [ ] Run final `npm run test`, `npm run lint`, `npm run build`, and the
-      applicable dependency audit in a working Node.js environment.
-- [ ] Complete production deployment and smoke checks for v1.1.1.
+- [x] Run final `npm run test`, `npm run lint`, and `npm run build` in a
+      Node.js 22 environment.
+- [x] Run `npm run verify:pages-artifact` against the generated production
+      artifact.
+- [x] Review `npm audit` and `npm audit --omit=dev` results; no production
+      vulnerabilities were reported and the existing build-tool findings remain
+      documented.
+
+## v1.1.1 PWA reliability verification
+
+### Automated lifecycle coverage
+
+- [x] Startup and foreground update checks remain throttled.
+- [x] Overlapping update checks are rejected.
+- [x] Repeated waiting events for the same worker are deduplicated.
+- [x] Early waiting callbacks are retained until registration is available.
+- [x] Dismissal and reopening are covered.
+- [x] A newer worker is announced after an earlier worker is dismissed.
+- [x] Duplicate activation requests are rejected.
+- [x] Duplicate reload callbacks result in one reload request.
+- [x] Activation timeout is bounded and recoverable.
+- [x] Update-check and activation-request failures are recoverable.
+- [x] Redundant workers enter a recoverable failure state.
+- [x] Lifecycle listeners and timers are cleaned up.
+
+### Deployment integrity coverage
+
+- [x] Required generated assets are checked for existence and non-zero size.
+- [x] HTML, CSS, JavaScript, fonts, icons, manifest, service-worker, and
+      precache references are validated.
+- [x] Deployed MIME types are validated.
+- [x] Deployed content is compared with the generated artifact using SHA-256
+      where the artifact is available.
+- [x] Expected build identifiers prevent older cached deployments from passing.
+- [x] Bounded request timeouts and retries are configured.
+- [x] Independent `curl` probes reject zero-byte responses.
+- [ ] Post-deployment smoke check passes for a newly deployed v1.1.1 build.
+
+### Manual production verification
+
+- [ ] Complete a Build A → Build B transition in iPhone Safari.
+- [ ] Complete a Build A → Build B transition in the installed standalone PWA.
+- [ ] Verify foreground, background, and terminated/relaunched states.
+- [ ] Verify `Später`, `Update anzeigen`, and `Jetzt aktualisieren`.
+- [ ] Verify timeout and failure recovery without clearing storage.
+- [ ] Verify one authoritative reload only.
+- [ ] Verify offline startup and that cached departures are not presented as
+      current.
+- [ ] Verify favorites, monitor mode, personalization settings, and platform
+      grouping remain unchanged.
+- [ ] Verify dark amber styling and Doto fonts after relaunch.
+
+The original black-and-white styling regression remains unresolved until the
+physical iPhone checks above are explicitly confirmed by the release owner.
 
 Current status: v1.1.1 is ready for release, but has not been published.
 CVAG platform availability remains incomplete and station-dependent; missing

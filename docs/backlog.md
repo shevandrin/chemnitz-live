@@ -330,6 +330,44 @@ production verification.
   never inferred.
 - Status: Completed
 
+### CL-117 — Harden PWA updates and deployment integrity
+
+- Category: PWA / Release engineering
+- Description: Harden the prompt-based service-worker update lifecycle and
+  validate that GitHub Pages serves the exact generated frontend artifact.
+  Preserve the existing update strategy, local preferences, API behavior, and
+  platform grouping behavior.
+- Priority: High
+- Target version: v1.1.1
+- Acceptance criteria:
+  - Generated HTML, CSS, JavaScript, fonts, icons, manifest, service-worker,
+    and precache references are checked for presence, non-zero size, and
+    appropriate MIME types where deployed.
+  - Deployed referenced assets are compared with the generated artifact using
+    SHA-256 where feasible.
+  - Bounded, timeout-protected post-deployment probes reject stale builds,
+    zero-byte responses, and HTML error pages returned for static assets.
+  - Startup and foreground update checks do not overlap.
+  - Waiting workers are deduplicated by worker generation, dismissed updates
+    can be reopened, and newer workers are announced.
+  - Activation timeout, redundant workers, update failures, and delayed
+    activation remain recoverable.
+  - The plugin's reload callback is the sole authoritative reload path.
+  - Favorites, monitor mode, personalization settings, and platform grouping
+    remain unchanged.
+  - Physical Safari and standalone PWA verification is completed before the
+    release checklist is marked complete.
+- Technical dependencies: Existing `vite-plugin-pwa` prompt integration,
+  GitHub Pages deployment workflow, Node.js built-ins, and physical iPhone
+  verification.
+- Implementation: Commit 1 added generated-artifact and post-deployment
+  validation. Commit 2 added explicit update lifecycle states, recovery,
+  bounded activation timeout, compact reopening control, and focused tests.
+- Verification: Automated checks pass locally; production smoke verification
+  and physical iPhone verification remain pending. The original styling
+  regression remains unresolved.
+- Status: Pending verification
+
 ## v1.2.0 — Multimodal Transport
 
 ### CL-120 — Research railway departure APIs
