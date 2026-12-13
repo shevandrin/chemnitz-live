@@ -85,6 +85,10 @@ function normalizeBuildId(value) {
 }
 
 function normalizeBasePath(value) {
+  if (typeof value !== 'string') {
+    throw new TypeError(`Base path must be a string, received ${typeof value}`)
+  }
+
   const pathname = value.startsWith('/')
     ? new URL(value, 'https://placeholder.local').pathname
     : new URL(value).pathname
@@ -265,7 +269,7 @@ function wait(delayMs) {
 
 async function validateDeployedArtifacts(options, records, indexHtml, basePath) {
   const rootUrl = new URL(options.url)
-  const rootBasePath = normalizeBasePath(rootUrl)
+  const rootBasePath = normalizeBasePath(options.url)
   if (rootBasePath !== basePath) {
     throw new Error(`Deployment URL base path ${rootBasePath} does not match artifact base path ${basePath}`)
   }
@@ -329,8 +333,18 @@ async function validateDeployedArtifacts(options, records, indexHtml, basePath) 
   throw new Error(`Deployed artifact validation failed after ${options.attempts} attempts: ${lastError.message}`)
 }
 
+let validationContext = { arguments: process.argv.slice(2) }
+
 async function main() {
   const options = parseArguments(process.argv.slice(2))
+  validationContext = {
+    artifactDirectory: options.artifactDirectory,
+    url: options.url,
+    expectedBuildId: options.expectedBuildId,
+    attempts: options.attempts,
+    timeoutMs: options.timeoutMs,
+    delayMs: options.delayMs,
+  }
   const basePath = normalizeBasePath(options.url ?? process.env.VITE_BASE_PATH ?? '/chemnitz-live/')
   const { records, indexHtml } = await collectArtifactRecords(options.artifactDirectory, basePath)
 
@@ -353,6 +367,11 @@ async function main() {
 try {
   await main()
 } catch (error) {
-  console.error(error.message)
+  const message = error instanceof Error ? error.message : String(error)
+  console.error(`PWA artifact validation failed: ${message}`)
+  console.error(`Validation context: ${JSON.stringify(validationContext)}`)
+  if (error instanceof Error && error.stack !== undefined) {
+    console.error(error.stack)
+  }
   process.exitCode = 1
 }

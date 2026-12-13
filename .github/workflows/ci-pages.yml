@@ -54,7 +54,7 @@ jobs:
           ! grep -Eqi 'chemnitz-live-api\.shevandrin\.workers\.dev|cvag\.de' dist/sw.js
 
       - name: Save generated artifact for deployment smoke test
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: pages-dist-${{ github.run_id }}
           path: dist
@@ -91,7 +91,7 @@ jobs:
         uses: actions/deploy-pages@v5.0.1
 
       - name: Download generated artifact for smoke test
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@v7.0.0
         with:
           name: pages-dist-${{ github.run_id }}
           path: dist
