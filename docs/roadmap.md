@@ -29,7 +29,7 @@ Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 All v1.1.0 implementation and production verification checks are complete.
 
-## v1.1.1 — Platform Grouping — Included in v1.1.2 preparation
+## v1.1.1 — Platform Grouping — Included in v1.1.2
 
 - [x] Offer optional grouping of visible departures by the platform
   information returned by CVAG, disabled by default.
@@ -44,7 +44,7 @@ validation, and the primary physical-device verification passed. Timeout
 recovery and newer-worker-after-dismissal remain automated-only edge-case
 coverage.
 
-## v1.1.2 — Platform Preferences & PWA Reliability — Prepared for deployment
+## v1.1.2 — Platform Preferences & PWA Reliability — Released 2026-12-13
 
 - [x] Preserve optional platform grouping, disabled by default.
 - [x] Preserve persistent platform grouping preferences.
@@ -58,8 +58,9 @@ coverage.
 - [x] Complete primary physical iPhone Safari and standalone PWA verification.
 
 The original iPhone styling regression was not reproduced during Build A or
-Build B, but its exact root cause was not established. v1.1.2 is prepared for
-publication but not released.
+Build B, but its exact root cause was not established. v1.1.2 is released.
+
+Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
 
 ## v1.2.0 — Multimodal Transport — Next planned milestone
 

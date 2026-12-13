@@ -191,7 +191,7 @@ deployment was required for this frontend-only release.
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
 
 The v1.1.1 Platform Grouping implementation remains historically verified and
-is included in the prepared v1.1.2 release. It changes only frontend
+is included in the published v1.1.2 release. It changes only frontend
 presentation and requires no Worker redeployment.
 
 Existing `chemnitz-live:favorites:v1` and `chemnitz-live:mode:v1` localStorage
@@ -200,10 +200,13 @@ defaults, so existing v1.0.0 installations are upgraded without deleting
 favorites or the selected mode.
 
 The v1.1.2 release also preserves the existing settings storage key and adds no
-new persistence for update dismissal. CL-117 is complete with the residual
+new persistence for update dismissal. CL-117 and all v1.1.2 backlog work are
+complete with the residual
 automated-only edge-case coverage documented above. The original iPhone
 styling regression was not reproduced, but its exact root cause remains
 unestablished.
+
+Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
 
 A frontend rollback can republish a previously verified `dist/` artifact or
 revert `main` to a known-good commit and rerun the workflow. The Cloudflare

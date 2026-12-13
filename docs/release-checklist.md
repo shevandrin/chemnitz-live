@@ -225,7 +225,7 @@ The original black-and-white styling regression remains unresolved until the
 physical iPhone checks above are explicitly confirmed by the release owner.
 
 The v1.1.1 platform-grouping verification record is preserved and its work is
-included in the prepared v1.1.2 release. v1.1.1 was not published separately.
+included in the published v1.1.2 release. v1.1.1 was not published separately.
 CVAG platform availability remains incomplete and station-dependent; missing
 platform values are never inferred.
 
@@ -278,14 +278,15 @@ platform values are never inferred.
       iPhone update paths passed.
 
 The original black-and-white iPhone styling regression was not reproduced in
-Build A or Build B, but its exact root cause was not established. v1.1.2 is
-prepared for publication but has not been tagged or published.
+Build A or Build B, but its exact root cause was not established. v1.1.2 was
+published on 2026-12-13.
 
 ### Release recommendation
 
-**GO for publication after final release-owner approval.** The confirmed
+**GO — published after final release-owner approval.** The confirmed
 production, physical-device, automated, data-preservation, offline, and visual
 checks satisfy the current release acceptance criteria. Do not treat the
 styling non-reproduction as a root-cause resolution, and retain the two
-automated-only edge cases in post-release regression coverage.
+automated-only edge cases in post-release regression coverage. Release:
+<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
 

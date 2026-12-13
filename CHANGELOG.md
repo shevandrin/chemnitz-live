@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.2] - Unreleased
+## [1.1.2] - 2026-12-13
 
 ### Included
 
@@ -37,9 +37,10 @@
 
 ### Release status
 
-v1.1.2 is prepared for publication but has not been tagged or published. The
-release recommendation is GO after final release-owner approval. The next
-planned feature release remains v1.2.0 — Multimodal Transport.
+Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
+
+v1.1.2 was published on 2026-12-13. The next planned feature release remains
+v1.2.0 — Multimodal Transport Integration.
 
 ## [1.1.1] - Unreleased
 
@@ -66,9 +67,8 @@ planned feature release remains v1.2.0 — Multimodal Transport.
 ### Release status
 
 The platform-grouping implementation and its historical manual verification
-record are preserved. The platform preferences and PWA reliability work is
-prepared under v1.1.2; production and physical-device verification remain
-pending.
+record are preserved. The platform preferences and PWA reliability work was
+published under v1.1.2.
 
 ## [1.1.0] - 2026-12-05
 

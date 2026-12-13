@@ -376,6 +376,10 @@ production verification.
   established; this is not a root-cause or permanent-resolution claim.
 - Status: Completed
 
+CL-117 and all v1.1.2 release-scope backlog work are completed. The v1.1.2
+release was published on 2026-12-13:
+<https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
+
 ## v1.2.0 — Multimodal Transport
 
 ### CL-120 — Research railway departure APIs

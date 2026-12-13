@@ -24,7 +24,7 @@ Production API proxy: <https://chemnitz-live-api.shevandrin.workers.dev>
 
 GitHub Release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.0.0>
 
-Latest published release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.0>
+Latest published release: <https://github.com/shevandrin/chemnitz-live/releases/tag/v1.1.2>
 
 Chemnitz Live v1.1.0 — Personalization was released on 2026-12-05. It provides
 configurable nearby search, configurable departure horizons, persisted settings,
@@ -32,8 +32,8 @@ and request-free per-station horizon expansion. CVAG availability limitations
 remain documented in
 [`docs/api.md`](docs/api.md).
 
-The v1.1.2 Platform Preferences & PWA Reliability release is prepared for
-publication but has not been published. It includes optional platform grouping,
+Chemnitz Live v1.1.2 — Platform Preferences & PWA Reliability was released on
+2026-12-13. It includes optional platform grouping,
 disabled by default, persistent platform preferences, hardened prompt-based PWA
 updates, and GitHub Pages artifact integrity checks. Build A and Build B
 production checks, post-deployment validation, and primary physical iPhone
@@ -86,7 +86,7 @@ npm run worker:typecheck
 - [`docs/implementation-plan.md`](docs/implementation-plan.md) — sequential Git commits with acceptance tests
 - [`docs/pwa.md`](docs/pwa.md) — PWA paths, caching, updates, and installation checks
 - [`docs/deployment.md`](docs/deployment.md) — GitHub Actions, Pages setup, production verification, and audit notes
-- [`CHANGELOG.md`](CHANGELOG.md) — release notes for v1.0.0 through the prepared v1.1.2 entry
+- [`CHANGELOG.md`](CHANGELOG.md) — release notes for v1.0.0 through v1.1.2
 - [`docs/release-checklist.md`](docs/release-checklist.md) — final manual release checks
 - [`docs/roadmap.md`](docs/roadmap.md) — post-implementation product roadmap
 - [`docs/backlog.md`](docs/backlog.md) — sequenced product and technical backlog
