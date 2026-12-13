@@ -143,6 +143,24 @@ export function SettingsPanel({
         </p>
       </div>
 
+      <div className="settings-control settings-checkbox-control">
+        <label htmlFor="platform-grouping">
+          <input
+            id="platform-grouping"
+            type="checkbox"
+            checked={settings.platformGroupingEnabled}
+            onChange={(event) => onChange({
+              ...settings,
+              platformGroupingEnabled: event.target.checked,
+            })}
+          />
+          Nach Steigen gruppieren
+        </label>
+        <p className="settings-help">
+          Wenn Bahnsteigdaten verfügbar sind, werden Abfahrten nach Steig gruppiert.
+        </p>
+      </div>
+
       <button className="settings-reset-button" type="button" onClick={onReset}>
         Auf Standardwerte zurücksetzen
       </button>

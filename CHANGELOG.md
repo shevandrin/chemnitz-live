@@ -4,7 +4,8 @@
 
 ### Added
 
-- Automatic departure grouping by the platform information returned by CVAG.
+- Optional departure grouping by the platform information returned by CVAG,
+  disabled by default.
 - Natural platform ordering and chronological ordering within each group.
 - Separate handling for departures without platform information.
 
@@ -12,7 +13,7 @@
 
 - Stations without platform data retain the existing flat chronological layout.
 - Platform grouping remains compatible with personalized departure horizons and
-  station-wide 30-minute horizon expansion.
+  station-wide 30-minute horizon expansion, without additional requests.
 
 ### Limitations
 

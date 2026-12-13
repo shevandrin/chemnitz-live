@@ -12,6 +12,7 @@ export interface AppSettings {
   nearbySearchMode: NearbySearchMode
   nearbyRadiusMeters: number
   departureHorizonMinutes: 15 | 30 | 45 | 60
+  platformGroupingEnabled: boolean
 }
 
 export interface Station {

@@ -243,6 +243,25 @@ input:focus-visible {
   accent-color: var(--led-primary);
 }
 
+.settings-checkbox-control {
+  display: block;
+}
+
+.settings-checkbox-control label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: 0.5rem;
+  color: var(--primary-text);
+  cursor: pointer;
+}
+
+.settings-checkbox-control input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--led-primary);
+}
+
 .settings-help {
   grid-column: 1 / -1;
   margin: 0;

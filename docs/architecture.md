@@ -59,14 +59,16 @@ separate versioned settings key stores:
   settings: {
     nearbySearchMode: 'automatic' | 'manual',
     nearbyRadiusMeters: number,
-    departureHorizonMinutes: 15 | 30 | 45 | 60
+    departureHorizonMinutes: 15 | 30 | 45 | 60,
+    platformGroupingEnabled: boolean
   }
 }
 ```
 
-The settings defaults are automatic nearby search, 300 metres, and a
-30-minute departure horizon. Radius and horizon values are validated
-independently; malformed fields fall back to their own defaults. Coordinates,
+The settings defaults are automatic nearby search, 300 metres, a 30-minute
+departure horizon, and disabled platform grouping. Radius and horizon values
+are validated independently; malformed fields fall back to their own defaults.
+Missing or invalid platform-grouping values fall back to `false`. Coordinates,
 departure data, API responses, and station expansion state are never persisted.
 
 The settings panel is a controlled presentation component. Its expanded state
@@ -101,12 +103,13 @@ is keyed by station ID and remains ephemeral. It survives refreshes, countdown
 updates, station-object replacement, ordering changes, and global horizon
 changes, but resets when the monitor mode or actual station membership changes.
 
-Platform grouping is a presentation-only transformation of the already
-filtered visible departures. When at least one visible departure has a
-normalized platform value, the UI groups departures by that value and places
-missing-platform departures last. When all visible values are missing, the
-existing flat chronological list is preserved. Grouping does not mutate
-retained data or trigger API requests.
+Platform grouping is an optional, presentation-only transformation of the
+already filtered visible departures and is disabled by default. When enabled
+and at least one visible departure has a normalized platform value, the UI
+groups departures by that value and places missing-platform departures last.
+When disabled or when all visible values are missing, the existing flat
+chronological list is preserved. Changing the option does not mutate retained
+data or trigger API requests.
 
 Favorite display names are persisted with IDs so favorites remain useful
 offline. Reads must tolerate missing, malformed, or old data and fall back

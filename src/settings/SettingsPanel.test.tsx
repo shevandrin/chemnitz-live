@@ -8,6 +8,7 @@ const settings: AppSettings = {
   nearbySearchMode: 'automatic',
   nearbyRadiusMeters: 300,
   departureHorizonMinutes: 30,
+  platformGroupingEnabled: false,
 }
 
 function renderPanel(overrides: Partial<ComponentProps<typeof SettingsPanel>> = {}) {
@@ -64,5 +65,18 @@ describe('SettingsPanel', () => {
     expect(markup).toContain('step="15"')
     expect(markup).toContain('Auf Standardwerte zurücksetzen')
     expect(markup).toContain('Die Verfügbarkeit hängt von den gelieferten Fahrplandaten ab.')
+    expect(markup).toContain('Nach Steigen gruppieren')
+    expect(markup).toContain('id="platform-grouping"')
+    expect(markup).not.toContain('checked="checked"')
+  })
+
+  it('renders platform grouping enabled when it is selected', () => {
+    const markup = renderPanel({
+      settings: { ...settings, platformGroupingEnabled: true },
+      expanded: true,
+    })
+
+    expect(markup).toContain('id="platform-grouping"')
+    expect(markup).toContain('checked')
   })
 })

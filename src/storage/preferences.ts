@@ -13,6 +13,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   nearbySearchMode: 'automatic',
   nearbyRadiusMeters: 300,
   departureHorizonMinutes: 30,
+  platformGroupingEnabled: false,
 }
 
 export const ALLOWED_NEARBY_RADIUS_METERS = [
@@ -127,6 +128,10 @@ function normalizeAppSettings(value: unknown): AppSettings {
     departureHorizonMinutes: isAllowedDepartureHorizon(raw.departureHorizonMinutes)
       ? raw.departureHorizonMinutes
       : DEFAULT_APP_SETTINGS.departureHorizonMinutes,
+    platformGroupingEnabled:
+      typeof raw.platformGroupingEnabled === 'boolean'
+        ? raw.platformGroupingEnabled
+        : DEFAULT_APP_SETTINGS.platformGroupingEnabled,
   }
 }
 

@@ -307,9 +307,9 @@ production verification.
 ### CL-116 — Group departures by platform
 
 - Category: Departure display / Data quality
-- Description: Group visible station departures by the optional platform value
-  returned by CVAG while preserving the existing flat list when platform data
-  is unavailable.
+- Description: Offer optional grouping of visible station departures by the
+  platform value returned by CVAG while preserving the default flat list when
+  the option is disabled or platform data is unavailable.
 - Priority: Medium
 - Target version: v1.1.1
 - Acceptance criteria:
@@ -321,6 +321,8 @@ production verification.
     naturally; departures remain chronological within each group.
   - Every visible departure appears exactly once and no empty groups are
     created.
+  - The option is persisted, disabled by default, and does not trigger an API
+    request when changed.
 - Technical dependencies: Existing normalized `Departure.platform` field,
   departure filtering, and future departure-board UI integration.
 - Verification: Commit 3 manual verification passed all 19 checks. Platform

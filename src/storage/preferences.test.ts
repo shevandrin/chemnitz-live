@@ -103,6 +103,7 @@ describe('local preferences', () => {
       nearbySearchMode: 'manual' as const,
       nearbyRadiusMeters: 1000,
       departureHorizonMinutes: 60 as const,
+      platformGroupingEnabled: true,
     }
 
     writeAppSettings(settings, preferences)
@@ -126,6 +127,7 @@ describe('local preferences', () => {
       nearbySearchMode: 'manual',
       nearbyRadiusMeters: 300,
       departureHorizonMinutes: 60,
+      platformGroupingEnabled: false,
     })
   })
 
@@ -149,6 +151,7 @@ describe('local preferences', () => {
         nearbySearchMode: 'manual',
         nearbyRadiusMeters: 1000,
         departureHorizonMinutes: 60,
+        platformGroupingEnabled: true,
       },
       preferences,
     )

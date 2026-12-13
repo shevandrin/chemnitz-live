@@ -22,6 +22,7 @@ interface DepartureGroupsProps {
   state: DepartureViewState
   referenceNowMs: number
   departureHorizonMinutes: number
+  platformGroupingEnabled: boolean
   expandedStationIds: ReadonlySet<string>
   favoriteIds: ReadonlySet<string>
   onToggleFavorite: (station: Station) => void
@@ -93,6 +94,7 @@ export function DepartureGroups({
   state,
   referenceNowMs,
   departureHorizonMinutes,
+  platformGroupingEnabled,
   expandedStationIds,
   favoriteIds,
   onToggleFavorite,
@@ -132,7 +134,9 @@ export function DepartureGroups({
             effectiveHorizon,
           ),
         )
-        const platformGrouping = groupDeparturesByPlatform(visibleDepartures)
+        const platformGrouping = platformGroupingEnabled
+          ? groupDeparturesByPlatform(visibleDepartures)
+          : null
 
         return (
           <section className="station-card" key={group.station.id}>
@@ -178,7 +182,7 @@ export function DepartureGroups({
                   <span>Richtung</span>
                   <span>Abfahrt</span>
                 </div>
-                {platformGrouping.grouped ? (
+                {platformGrouping?.grouped ? (
                   <div className="platform-groups">
                     {platformGrouping.groups.map((platformGroup, index) => {
                       const heading = platformGroup.platform === null
@@ -210,7 +214,7 @@ export function DepartureGroups({
                   </div>
                 ) : (
                   <ul className="departure-list">
-                    {platformGrouping.groups[0].departures.map((departure) => (
+                    {visibleDepartures.map((departure) => (
                       <DepartureRow
                         key={departure.id}
                         departure={departure}

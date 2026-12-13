@@ -62,6 +62,7 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={60}
+        platformGroupingEnabled
         expandedStationIds={new Set()}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}
@@ -101,6 +102,7 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={30}
+        platformGroupingEnabled={false}
         expandedStationIds={new Set()}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}
@@ -158,6 +160,7 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={30}
+        platformGroupingEnabled
         expandedStationIds={new Set()}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}
@@ -193,6 +196,7 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={30}
+        platformGroupingEnabled
         expandedStationIds={new Set()}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}
@@ -205,6 +209,7 @@ describe('departure horizon presentation', () => {
         state="ready"
         referenceNowMs={now}
         departureHorizonMinutes={30}
+        platformGroupingEnabled
         expandedStationIds={new Set([station.id])}
         favoriteIds={new Set()}
         onToggleFavorite={vi.fn()}

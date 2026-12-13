@@ -31,7 +31,8 @@ All v1.1.0 implementation and production verification checks are complete.
 
 ## v1.1.1 — Platform Grouping — Ready for release
 
-- [x] Group visible departures by the platform information returned by CVAG.
+- [x] Offer optional grouping of visible departures by the platform
+  information returned by CVAG, disabled by default.
 - [x] Preserve the flat chronological view when platform information is absent.
 - [x] Keep unknown-platform departures separate and last when mixed data is
   present.

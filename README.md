@@ -33,8 +33,9 @@ remain documented in
 [`docs/api.md`](docs/api.md).
 
 The v1.1.1 Platform Grouping implementation is ready for release after final
-automated verification and production deployment checks. Platform availability
-is incomplete and station-dependent; missing values are never inferred.
+automated verification and production deployment checks. Platform grouping is
+optional and disabled by default; platform availability is incomplete and
+station-dependent, and missing values are never inferred.
 
 The frontend is a static GitHub Pages application. The Worker is deployed
 separately and remains a narrow, read-only proxy for the two required CVAG

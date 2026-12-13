@@ -639,6 +639,7 @@ function App() {
                 state={departureState}
                 referenceNowMs={displayNowMs}
                 departureHorizonMinutes={settings.departureHorizonMinutes}
+                platformGroupingEnabled={settings.platformGroupingEnabled}
                 expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
                 onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
@@ -662,6 +663,7 @@ function App() {
                 state={departureState}
                 referenceNowMs={displayNowMs}
                 departureHorizonMinutes={settings.departureHorizonMinutes}
+                platformGroupingEnabled={settings.platformGroupingEnabled}
                 expandedStationIds={expandedStationIds}
                 favoriteIds={favoriteIds}
                 onToggleExpansion={(stationId) => setExpandedStationIds((current) => toggleExpandedStation(current, stationId))}
